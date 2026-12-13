@@ -1,10 +1,12 @@
-
+import Hero from './components/Hero'
+import EcosystemConstellation from './components/EcosystemConstellation'
+import PathwayCompass from './components/PathwayCompass'
+import ImmersionEstimator from './components/ImmersionEstimator'
 import { useEffect, useRef } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
   Menu,
-  MoveUpRight,
 } from 'lucide-react'
 
 function CursorOrb() {
@@ -79,75 +81,7 @@ function App() {
         </button>
       </header>
 
-      <section className="hero" id="home">
-        <div className="hero-copy">
-          <div className="eyebrow">
-            <span className="eyebrow-dot" />
-            A LIVING YOUTH ECOSYSTEM
-          </div>
-
-          <h1>
-            Ideas grow
-            <br />
-            when <span>people</span>
-            <br />
-            connect.
-          </h1>
-
-          <p className="hero-description">
-            A space where students, institutions, brands and communities
-            come together to explore ideas, create opportunities and
-            make things happen.
-          </p>
-
-          <div className="hero-actions">
-            <a href="#ecosystem" className="primary-button">
-              Explore the ecosystem <MoveUpRight size={17} />
-            </a>
-
-            <a href="#about" className="text-button">
-              Discover InteractUp <ArrowDown size={16} />
-            </a>
-          </div>
-
-          <div className="hero-footnote">
-            <span className="footnote-line" />
-            <span>Curiosity is where it begins.</span>
-          </div>
-        </div>
-
-        <div className="hero-art" aria-label="Abstract editorial illustration">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-
-          <div className="art-label label-top">
-            <span>01 / CONNECT</span>
-            <span>↗</span>
-          </div>
-
-          <div className="art-circle circle-large">
-            <span className="circle-letter">i</span>
-          </div>
-
-          <div className="art-circle circle-small">
-            <span>+</span>
-          </div>
-
-          <div className="art-square">
-            <span>ideas<br />in motion</span>
-          </div>
-
-          <div className="art-label label-bottom">
-            <span>PEOPLE · IDEAS · POSSIBILITIES</span>
-          </div>
-        </div>
-
-        <div className="hero-index">
-          <span>01</span>
-          <span className="index-divider" />
-          <span>05</span>
-        </div>
-      </section>
+      <Hero />
 
       <section className="intro-strip" id="about">
         <span className="strip-label">THE BIGGER PICTURE</span>
@@ -158,28 +92,365 @@ function App() {
         <ArrowDown className="strip-arrow" size={20} />
       </section>
 
-      <section className="destination-section" id="ecosystem">
-        <span className="section-kicker">01 — DISCOVER</span>
-        <h2>Explore the ecosystem.</h2>
-        <p>Discover the initiatives and experiences that make up InteractUp.</p>
-      </section>
+      <EcosystemConstellation />
+      <PathwayCompass />
 
       <section className="destination-section muted-section" id="immersion">
         <span className="section-kicker">02 — EXPERIENCE</span>
         <h2>University Immersion.</h2>
-        <p>Explore the university immersion programme.</p>
+        <p>
+          A 2–7 day experiential learning programme in New Delhi,
+          designed for university cohorts.
+        </p>
+
+        <ImmersionEstimator />
       </section>
 
-      <section className="destination-section" id="projects">
-        <span className="section-kicker">03 — CREATE</span>
-        <h2>Live Projects.</h2>
-        <p>Discover the corporate live project opportunities.</p>
+      <section className="destination-section brand-section" id="brands">
+        <div className="collab-decoration" aria-hidden="true">
+          <span className="collab-bubble bubble-one" />
+          <span className="collab-bubble bubble-two" />
+          <span className="collab-bubble bubble-three" />
+          <span className="collab-orbit">IDEAS × PEOPLE × IMPACT</span>
+        </div>
+
+        <div className="collab-content">
+          <span className="section-kicker">03 — COLLABORATE</span>
+
+          <h2>
+            Make your brand
+            <br />
+            part of the <span>conversation.</span>
+          </h2>
+
+          <p>
+            Connect with young audiences, explore institutional
+            collaborations and create experiences that bring
+            ideas and people together.
+          </p>
+
+          <div className="collab-tags">
+            <span>Brand experiences</span>
+            <span>Institutional connections</span>
+            <span>Creative collaborations</span>
+          </div>
+
+          <a href="#contact" className="primary-button">
+            Let's discuss a collaboration
+            <ArrowUpRight size={17} />
+          </a>
+        </div>
+
+        <div className="collab-side-note">
+          <span>GOOD IDEAS</span>
+          <span>GROW TOGETHER.</span>
+        </div>
       </section>
 
-      <section className="destination-section muted-section" id="community">
-        <span className="section-kicker">04 — BELONG</span>
-        <h2>Community.</h2>
-        <p>Explore community activities, events and experiences.</p>
+
+      <section className="destination-section live-projects-section" id="projects">
+        <div className="live-projects-intro">
+          <span className="section-kicker">03 — LIVE PROJECTS / PAN-INDIA</span>
+
+          <div className="live-projects-heading">
+            <h2>
+              Real work.
+              <br />
+              <span>Real-world impact.</span>
+            </h2>
+
+            <p>
+              From field audits to youth research, we connect organisations
+              with on-ground execution and meaningful student participation.
+            </p>
+          </div>
+
+          <div className="live-projects-meta">
+            <span>FIELD EXECUTION</span>
+            <span>RESEARCH & INSIGHTS</span>
+            <span>CORPORATE COLLABORATIONS</span>
+          </div>
+        </div>
+
+        <div className="live-projects-grid">
+          <article className="live-project-card project-featured">
+            <span className="project-number">01 / AUDIT</span>
+            <div className="project-visual project-visual-audit">
+              <img
+                src="/images/live-projects/mystery-audit.jpg"
+                alt="Retail store experience audit"
+              />
+              <span className="project-image-label">FIELD NOTES / 01</span>
+            </div>
+            <h3>Mystery Audit</h3>
+            <p>Understand customer experiences through structured store and branch audits.</p>
+            <details className="project-details">
+              <summary>
+                Explore Track <ArrowUpRight size={15} />
+              </summary>
+              <div className="project-details-content">
+                <p>
+                  Evaluate customer experiences across stores and branches through
+                  structured, on-ground observations.
+                </p>
+
+                <a
+                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Mystery%20Audit%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-enquiry-link"
+                >
+                  Enquire about this track <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </details>
+          </article>
+
+          <article className="live-project-card">
+            <span className="project-number">02 / VERIFICATION</span>
+            <div className="project-visual project-visual-assets">
+              <img src="/images/live-projects/fixed-assets.jpg" alt="Fixed asset verification" />
+              <span className="project-image-label">ASSET RECORDS / 02</span>
+            </div>
+            <h3>Fixed Asset Audit</h3>
+            <p>Physical asset verification, tagging and reconciliation.</p>
+            <details className="project-details">
+              <summary>Explore Track <ArrowUpRight size={15} /></summary>
+              <div className="project-details-content">
+                <p>
+                  Verify physical assets, record asset details, support tagging
+                  and reconcile findings with existing records.
+                </p>
+                <a
+                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Fixed%20Asset%20Audit%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-enquiry-link"
+                >
+                  Enquire about this track <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </details>
+
+          </article>
+
+          <article className="live-project-card">
+            <span className="project-number">03 / INVENTORY</span>
+            <div className="project-visual project-visual-stock">
+              <img src="/images/live-projects/stock-audit.jpg" alt="Warehouse inventory audit" />
+              <span className="project-image-label">INVENTORY / 03</span>
+            </div>
+            <h3>Stock Audit</h3>
+            <p>Warehouse and inventory verification through on-ground teams.</p>
+            <details className="project-details">
+              <summary>Explore Track <ArrowUpRight size={15} /></summary>
+              <div className="project-details-content">
+                <p>
+                  Conduct inventory checks and warehouse verification to help
+                  organisations understand stock accuracy.
+                </p>
+                <a
+                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Stock%20Audit%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-enquiry-link"
+                >
+                  Enquire about this track <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </details>
+          </article>
+
+          <article className="live-project-card project-featured">
+            <span className="project-number">04 / RESEARCH</span>
+            <div className="project-visual project-visual-research">
+              <img src="/images/live-projects/market-research.jpg" alt="Market research fieldwork" />
+              <span className="project-image-label">FIELD RESEARCH / 04</span>
+            </div>
+            <h3>Pan-India Market & Youth Research</h3>
+            <p>Primary research, field surveys and insights into youth markets.</p>
+            <details className="project-details">
+              <summary>Explore Track <ArrowUpRight size={15} /></summary>
+              <div className="project-details-content">
+                <p>
+                  Gather primary research through field surveys and understand
+                  consumer and youth perspectives across markets.
+                </p>
+                <a
+                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Pan-India%20Market%20and%20Youth%20Research%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-enquiry-link"
+                >
+                  Enquire about this track <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </details>
+          </article>
+
+          <article className="live-project-card">
+            <span className="project-number">05 / ACTIVATION</span>
+            <div className="project-visual project-visual-campus">
+              <img src="/images/live-projects/campus-activation.jpg" alt="Campus activation event" />
+              <span className="project-image-label">CAMPUS CULTURE / 05</span>
+            </div>
+            <h3>Campus Activation & Youth Awareness</h3>
+            <p>Campus brand launches, engagement and awareness campaigns.</p>
+
+            <details className="project-details">
+              <summary>Explore Track <ArrowUpRight size={15} /></summary>
+              <div className="project-details-content">
+                <p>
+                  Support campus-based brand launches, student engagement
+                  activities and awareness campaigns.
+                </p>
+                <a
+                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Campus%20Activation%20and%20Youth%20Awareness%20project."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-enquiry-link"
+                >
+                  Enquire about this track <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </details>
+
+          </article>
+
+          <article className="live-project-card">
+            <span className="project-number">06 / COLLABORATION</span>
+            <div className="project-visual project-visual-corporate">
+              <img src="/images/live-projects/corporate-collaboration.jpg" alt="Corporate collaboration" />
+              <span className="project-image-label">COLLABORATION / 06</span>
+            </div>
+            <h3>Corporate Collaborations & Competitions</h3>
+            <p>Managed corporate competitions, case leagues and collaborations.</p>
+
+            <details className="project-details">
+              <summary>Explore Track <ArrowUpRight size={15} /></summary>
+              <div className="project-details-content">
+                <p>
+                  Enable organisations to collaborate through managed
+                  competitions, case leagues and student engagement initiatives.
+                </p>
+                <a
+                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Corporate%20Collaboration%20or%20Competition."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-enquiry-link"
+                >
+                  Enquire about this track <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </details>
+
+          </article>
+        </div>
+
+        <div className="live-projects-cta">
+          <p>Have a project that needs real-world execution?</p>
+          <a
+            href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20discussing%20a%20project%20collaboration."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="primary-button"
+          >
+            Discuss a project
+            <ArrowUpRight size={17} />
+          </a>
+        </div>
+
+      </section>
+      <section className="destination-section community-section" id="community">
+        <div className="community-intro">
+          <span className="section-kicker">04 — BELONG / COMMUNITY</span>
+
+          <div className="community-heading">
+            <h2>
+              Find your people.
+              <br />
+              <span>Find your space.</span>
+            </h2>
+            <p>
+              Discover spaces to connect, communicate, learn and grow
+              alongside the InteractUp community.
+            </p>
+          </div>
+        </div>
+
+        <div className="community-grid">
+          <article className="community-card community-card-featured">
+            <span className="community-number">01 / CONNECTION</span>
+            <div className="community-visual community-visual-one">
+              <span>01</span>
+            </div>
+            <h3>Core Student Community</h3>
+            <p>A student community centred on communication, participation and peer connection.</p>
+            <a href="#contact" className="community-explore-link">
+              Explore activity <ArrowUpRight size={15} />
+            </a>
+          </article>
+
+          <article className="community-card">
+            <span className="community-number">02 / COMMUNICATION</span>
+            <div className="community-visual community-visual-two">
+              <span>02</span>
+            </div>
+            <h3>Fluency & Weekend Sessions</h3>
+            <p>Speaking and fluency practice through small-group sessions and weekend activities.</p>
+            <a href="#contact" className="community-explore-link">
+              Explore activity <ArrowUpRight size={15} />
+            </a>
+          </article>
+
+          <article className="community-card">
+            <span className="community-number">03 / LEARNING</span>
+            <div className="community-visual community-visual-three">
+              <span>03</span>
+            </div>
+            <h3>Mind Nutrients</h3>
+            <p>An initiative focused on learning, ideas and personal development.</p>
+            <a href="#contact" className="community-explore-link">
+              Explore activity <ArrowUpRight size={15} />
+            </a>
+          </article>
+
+          <article className="community-card community-card-featured">
+            <span className="community-number">04 / PERSONAL BRANDING</span>
+            <div className="community-visual community-visual-four">
+              <span>04</span>
+            </div>
+            <h3>LinkedIn Personal Branding</h3>
+            <p>An initiative focused on professional presence and personal branding.</p>
+            <a href="#contact" className="community-explore-link">
+              Explore activity <ArrowUpRight size={15} />
+            </a>
+          </article>
+
+          <article className="community-card">
+            <span className="community-number">05 / IDEAS & INSIGHTS</span>
+            <div className="community-visual community-visual-five">
+              <span>05</span>
+            </div>
+            <h3>InspireTalk</h3>
+            <p>A platform for sharing ideas, insights and professional experiences.</p>
+            <a href="#contact" className="community-explore-link">
+              Explore activity <ArrowUpRight size={15} />
+            </a>
+          </article>
+
+          <article className="community-card">
+            <span className="community-number">06 / NETWORKING</span>
+            <div className="community-visual community-visual-six">
+              <span>06</span>
+            </div>
+            <h3>InteractUp Professionals</h3>
+            <p>A professional connection and development initiative.</p>
+            <a href="#contact" className="community-explore-link">
+              Explore activity <ArrowUpRight size={15} />
+            </a>
+          </article>
+        </div>
       </section>
 
       <footer className="site-footer" id="contact">
