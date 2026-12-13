@@ -7,7 +7,12 @@ import {
   ArrowDown,
   ArrowUpRight,
   Menu,
+  MessageCircle
 } from 'lucide-react'
+import {
+  SiInstagram,
+  SiLinkerd
+} from 'react-icons/si'
 
 function CursorOrb() {
   const orbRef = useRef<HTMLDivElement>(null)
@@ -386,7 +391,7 @@ function App() {
             </div>
             <h3>Core Student Community</h3>
             <p>A student community centred on communication, participation and peer connection.</p>
-            <a href="#contact" className="community-explore-link">
+            <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener noreferrer" className="community-explore-link">
               Explore activity <ArrowUpRight size={15} />
             </a>
           </article>
@@ -398,7 +403,7 @@ function App() {
             </div>
             <h3>Fluency & Weekend Sessions</h3>
             <p>Speaking and fluency practice through small-group sessions and weekend activities.</p>
-            <a href="#contact" className="community-explore-link">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfCyGthrh57KDbl2XT_Nc4DkMB6TRXofwdxdWgghfOvIvaNAw/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
               Explore activity <ArrowUpRight size={15} />
             </a>
           </article>
@@ -410,7 +415,7 @@ function App() {
             </div>
             <h3>Mind Nutrients</h3>
             <p>An initiative focused on learning, ideas and personal development.</p>
-            <a href="#contact" className="community-explore-link">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSdMgxPpXSfm_bcM1-k07zxvt1ebTF9380SFG9hGs9sjRzjGEw/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
               Explore activity <ArrowUpRight size={15} />
             </a>
           </article>
@@ -422,7 +427,7 @@ function App() {
             </div>
             <h3>LinkedIn Personal Branding</h3>
             <p>An initiative focused on professional presence and personal branding.</p>
-            <a href="#contact" className="community-explore-link">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLScZCuHtlNmtVWwxVG78iW3CJaXpLPelIIygCR04JWJF6IbDqA/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
               Explore activity <ArrowUpRight size={15} />
             </a>
           </article>
@@ -434,7 +439,7 @@ function App() {
             </div>
             <h3>InspireTalk</h3>
             <p>A platform for sharing ideas, insights and professional experiences.</p>
-            <a href="#contact" className="community-explore-link">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSeScSZcuZVs191TnoDtgXVewBNt3OhssblJOaF_JRnWg0Ch0g/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
               Explore activity <ArrowUpRight size={15} />
             </a>
           </article>
@@ -446,17 +451,57 @@ function App() {
             </div>
             <h3>InteractUp Professionals</h3>
             <p>A professional connection and development initiative.</p>
-            <a href="#contact" className="community-explore-link">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfBtvqUCL3IMeqsqJI3f6cVTsBszD64mfEJLnI3u9aNQgnTiA/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
               Explore activity <ArrowUpRight size={15} />
             </a>
           </article>
         </div>
       </section>
 
-      <footer className="site-footer" id="contact">
-        <span>interactup.</span>
-        <span>Ideas are better when shared.</span>
-      </footer>
+
+<footer className="site-footer" id="contact">
+  <div className="footer-brand">
+    <h2>interactup.</h2>
+    <p>Ideas are better when shared.</p>
+    <span>Connect. Create. Collaborate.</span>
+  </div>
+
+  <div className="footer-socials">
+    <a
+      href="https://www.instagram.com/interactup"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Instagram"
+    >
+      <SiInstagram size={21} />
+    </a>
+
+    <a
+      href="https://www.linkedin.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="LinkedIn"
+      title="InteractUp LinkedIn profile coming soon"
+    >
+      <SiLinkerd size={21} />
+    </a>
+
+    <a
+      href="https://chat.whatsapp.com/FZAlyr2REQGLSpGblhYFKz"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="WhatsApp Community"
+    >
+      <MessageCircle size={21} />
+    </a>
+  </div>
+
+  <div className="footer-bottom">
+    <span>© 2026 InteractUp. All rights reserved.</span>
+    <span>Built around people and possibilities.</span>
+  </div>
+</footer>
+
     </main>
   )
 }

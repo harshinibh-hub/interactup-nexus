@@ -2696,3 +2696,103 @@ main {
     height: 270px;
   }
 }
+
+/* INTERACTUP FOOTER — FINAL LAYOUT */
+
+.site-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 35px;
+  width: 100%;
+  padding: 65px 7% 28px;
+  box-sizing: border-box;
+  background: #22211F;
+  color: #F7F5F0;
+  overflow: hidden;
+}
+
+.footer-brand h2 {
+  margin: 0 0 12px;
+  font-family: 'Fraunces', serif;
+  font-size: 34px;
+  font-weight: 500;
+}
+
+.footer-brand p {
+  margin: 0 0 5px;
+  font-size: 15px;
+  color: #F7F5F0;
+}
+
+.footer-brand > span {
+  font-size: 13px;
+  color: #BDB5AB;
+}
+
+.footer-socials {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.footer-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #77716B;
+  border-radius: 50%;
+  color: #F7F5F0;
+  text-decoration: none;
+  transition: background 0.3s ease,
+              color 0.3s ease,
+              transform 0.3s ease;
+}
+
+.footer-socials a:hover {
+  background: #E04F26;
+  border-color: #E04F26;
+  color: white;
+  transform: translateY(-4px);
+}
+
+.footer-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-top: 22px;
+  margin-top: 15px;
+  border-top: 1px solid #514D48;
+}
+
+.footer-bottom span {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  color: #BDB5AB;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .site-footer {
+    grid-template-columns: 1fr;
+    padding: 45px 7% 25px;
+    gap: 25px;
+  }
+
+  .footer-socials {
+    justify-content: flex-start;
+  }
+
+  .footer-bottom {
+    grid-column: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
