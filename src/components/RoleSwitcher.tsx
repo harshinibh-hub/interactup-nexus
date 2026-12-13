@@ -3,6 +3,7 @@ export type Audience =
   | 'student'
   | 'college'
   | 'brand'
+  | 'professional'
   | 'founder'
 
 interface RoleSwitcherProps {
@@ -14,6 +15,7 @@ const audiences: { label: string; value: Audience }[] = [
   { label: 'Student', value: 'student' },
   { label: 'College', value: 'college' },
   { label: 'Brand / Company', value: 'brand' },
+  { label: 'Professional', value: 'professional' },
   { label: 'Founder', value: 'founder' },
 ]
 

@@ -3,13 +3,14 @@ import { useState, useRef, useEffect } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { initiatives, type Initiative } from '../data/initiatives'
 
-type AudienceFilter = 'all' | 'student' | 'college' | 'brand' | 'founder'
+type AudienceFilter = 'all' | 'student' | 'college' | 'brand' | 'professional' | 'founder'
 
 const filters: { label: string; value: AudienceFilter }[] = [
     { label: 'Everyone', value: 'all' },
     { label: 'Students', value: 'student' },
     { label: 'Colleges', value: 'college' },
     { label: 'Brands', value: 'brand' },
+    { label: 'Professionals', value: 'professional' },
     { label: 'Founders', value: 'founder' },
 ]
 

@@ -25,6 +25,12 @@ const audienceContent: Record<
   button: 'Explore brand partnerships',
   link: '#brands',
   },
+  professional: {
+    description:
+      'Grow your network, share experience and explore initiatives built for working professionals.',
+    button: 'Explore opportunities',
+    link: '#ecosystem',
+  },
   founder: {
     description:
       'Meet a community of curious minds, exchange ideas and discover possibilities to collaborate.',
@@ -76,6 +82,13 @@ function Hero() {
           <span className="footnote-line" />
           <span>Curiosity is where it begins.</span>
         </div>
+      </div>
+
+      <div className="float-field" aria-hidden="true">
+        <span className="float-shape shape-ring" />
+        <span className="float-shape shape-dot" />
+        <span className="float-shape shape-pill" />
+        <span className="float-shape shape-blob" />
       </div>
 
       <div className="hero-art" aria-label="Abstract editorial illustration">

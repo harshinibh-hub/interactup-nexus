@@ -2,17 +2,15 @@ import Hero from './components/Hero'
 import EcosystemConstellation from './components/EcosystemConstellation'
 import PathwayCompass from './components/PathwayCompass'
 import ImmersionEstimator from './components/ImmersionEstimator'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Effects from './components/Effects'
 import {
   ArrowDown,
   ArrowUpRight,
   Menu,
   MessageCircle
 } from 'lucide-react'
-import {
-  SiInstagram,
-  SiLinkerd
-} from 'react-icons/si'
+import { FaInstagram, FaLinkedinIn } from 'react-icons/fa'
 
 function CursorOrb() {
   const orbRef = useRef<HTMLDivElement>(null)
@@ -31,7 +29,7 @@ function CursorOrb() {
 
       frame = requestAnimationFrame(() => {
         orb.style.transform =
-          `translate3d(${event.clientX - 12}px, ${event.clientY - 12}px, 0)`
+          `translate3d(${event.clientX - 7}px, ${event.clientY - 7}px, 0)`
       })
     }
 
@@ -54,10 +52,17 @@ const navigation = [
   { label: 'Community', href: '#community' },
 ]
 
+function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
+  event.currentTarget.style.visibility = 'hidden'
+}
+
 function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
     <main>
       <CursorOrb />
+      <Effects />
 
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
@@ -69,9 +74,12 @@ function App() {
           <span>interact<span className="brand-light">up</span></span>
         </a>
 
-        <nav className="desktop-nav" aria-label="Main navigation">
+        <nav
+          className={`desktop-nav ${menuOpen ? 'open' : ''}`}
+          aria-label="Main navigation"
+        >
           {navigation.map((item) => (
-            <a key={item.label} href={item.href}>
+            <a key={item.label} href={item.href} onClick={() => setMenuOpen(false)}>
               {item.label}
             </a>
           ))}
@@ -81,7 +89,12 @@ function App() {
           Let's connect <ArrowUpRight size={16} />
         </a>
 
-        <button className="mobile-menu" aria-label="Open navigation">
+        <button
+          className="mobile-menu"
+          aria-label="Open navigation"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
           <Menu size={23} />
         </button>
       </header>
@@ -155,7 +168,7 @@ function App() {
 
       <section className="destination-section live-projects-section" id="projects">
         <div className="live-projects-intro">
-          <span className="section-kicker">03 — LIVE PROJECTS / PAN-INDIA</span>
+          <span className="section-kicker">04 — LIVE PROJECTS / PAN-INDIA</span>
 
           <div className="live-projects-heading">
             <h2>
@@ -182,7 +195,7 @@ function App() {
             <span className="project-number">01 / AUDIT</span>
             <div className="project-visual project-visual-audit">
               <img
-                src="/images/live-projects/mystery-audit.jpg"
+                src="/images/live-projects/mystery-audit.jpg" onError={hideBrokenImage}
                 alt="Retail store experience audit"
               />
               <span className="project-image-label">FIELD NOTES / 01</span>
@@ -214,7 +227,7 @@ function App() {
           <article className="live-project-card">
             <span className="project-number">02 / VERIFICATION</span>
             <div className="project-visual project-visual-assets">
-              <img src="/images/live-projects/fixed-assets.jpg" alt="Fixed asset verification" />
+              <img src="/images/live-projects/fixed-assets.jpg" onError={hideBrokenImage} alt="Fixed asset verification" />
               <span className="project-image-label">ASSET RECORDS / 02</span>
             </div>
             <h3>Fixed Asset Audit</h3>
@@ -242,7 +255,7 @@ function App() {
           <article className="live-project-card">
             <span className="project-number">03 / INVENTORY</span>
             <div className="project-visual project-visual-stock">
-              <img src="/images/live-projects/stock-audit.jpg" alt="Warehouse inventory audit" />
+              <img src="/images/live-projects/stock-audit.jpg" onError={hideBrokenImage} alt="Warehouse inventory audit" />
               <span className="project-image-label">INVENTORY / 03</span>
             </div>
             <h3>Stock Audit</h3>
@@ -269,7 +282,7 @@ function App() {
           <article className="live-project-card project-featured">
             <span className="project-number">04 / RESEARCH</span>
             <div className="project-visual project-visual-research">
-              <img src="/images/live-projects/market-research.jpg" alt="Market research fieldwork" />
+              <img src="/images/live-projects/market-research.jpg" onError={hideBrokenImage} alt="Market research fieldwork" />
               <span className="project-image-label">FIELD RESEARCH / 04</span>
             </div>
             <h3>Pan-India Market & Youth Research</h3>
@@ -296,7 +309,7 @@ function App() {
           <article className="live-project-card">
             <span className="project-number">05 / ACTIVATION</span>
             <div className="project-visual project-visual-campus">
-              <img src="/images/live-projects/campus-activation.jpg" alt="Campus activation event" />
+              <img src="/images/live-projects/campus-activation.jpg" onError={hideBrokenImage} alt="Campus activation event" />
               <span className="project-image-label">CAMPUS CULTURE / 05</span>
             </div>
             <h3>Campus Activation & Youth Awareness</h3>
@@ -325,7 +338,7 @@ function App() {
           <article className="live-project-card">
             <span className="project-number">06 / COLLABORATION</span>
             <div className="project-visual project-visual-corporate">
-              <img src="/images/live-projects/corporate-collaboration.jpg" alt="Corporate collaboration" />
+              <img src="/images/live-projects/corporate-collaboration.jpg" onError={hideBrokenImage} alt="Corporate collaboration" />
               <span className="project-image-label">COLLABORATION / 06</span>
             </div>
             <h3>Corporate Collaborations & Competitions</h3>
@@ -368,7 +381,7 @@ function App() {
       </section>
       <section className="destination-section community-section" id="community">
         <div className="community-intro">
-          <span className="section-kicker">04 — BELONG / COMMUNITY</span>
+          <span className="section-kicker">05 — BELONG / COMMUNITY</span>
 
           <div className="community-heading">
             <h2>
@@ -473,17 +486,16 @@ function App() {
       rel="noopener noreferrer"
       aria-label="Instagram"
     >
-      <SiInstagram size={21} />
+      <FaInstagram size={21} />
     </a>
 
     <a
-      href="https://www.linkedin.com/"
+      href="https://www.linkedin.com/company/interactup/"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="LinkedIn"
-      title="InteractUp LinkedIn profile coming soon"
     >
-      <SiLinkerd size={21} />
+      <FaLinkedinIn size={21} />
     </a>
 
     <a

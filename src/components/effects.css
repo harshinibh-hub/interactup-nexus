@@ -1,0 +1,92 @@
+/* ─── LAYOUT FIXES ─── */
+main { padding-top: 72px; }
+.site-header { height: 72px; }
+section[id] { scroll-margin-top: 72px; }
+
+.hero { min-height: calc(100svh - 72px); padding-top: 40px; padding-bottom: 50px; }
+.hero h1 { font-size: clamp(56px, min(7vw, 12vh), 105px); letter-spacing: -2px; line-height: 1.02; }
+.eyebrow { margin-bottom: 18px; }
+.hero-description { margin: 18px 0; }
+.role-switcher { margin: 18px 0; }
+.hero-footnote { margin-top: 28px; }
+
+.live-projects-heading h2 { letter-spacing: -2px; }
+.community-heading h2 { letter-spacing: -2px; }
+
+.cursor-orb { width: 14px; height: 14px; background: rgba(224, 79, 38, 0.45); }
+
+/* ─── RIPPLE + SOUND BUTTON ─── */
+.ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border: 1.5px solid #e04f26;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2000;
+  animation: ripple 0.8s ease-out forwards;
+}
+.ripple::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #e37c78;
+  border-radius: 50%;
+}
+@keyframes ripple { to { transform: scale(6); opacity: 0; } }
+
+.sound-toggle {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #22211f;
+  color: #f7f5f0;
+  cursor: pointer;
+}
+
+/* ─── FLOATING SHAPES IN THE HERO ─── */
+.float-field { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.float-shape { position: absolute; animation: drift 9s ease-in-out infinite alternate; }
+.shape-ring { width: 46px; height: 46px; border: 2px solid #e37c78; border-radius: 50%; top: 12%; left: 46%; }
+.shape-dot { width: 18px; height: 18px; background: #e04f26; border-radius: 50%; top: 70%; left: 52%; animation-delay: -3s; }
+.shape-pill { width: 60px; height: 18px; background: #ffd4d1; border-radius: 20px; top: 20%; right: 8%; animation-delay: -5s; }
+.shape-blob { width: 90px; height: 90px; background: #dce8e2; border-radius: 42% 58% 60% 40%; bottom: 8%; right: 5%; opacity: 0.7; animation-delay: -7s; }
+@keyframes drift { to { translate: 24px -32px; rotate: 35deg; } }
+
+/* ─── CARDS RISE IN AS YOU SCROLL (newer browsers) ─── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .live-project-card,
+    .community-card {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes rise-in { from { opacity: 0; scale: 0.94; } }
+
+/* ─── MOBILE MENU ─── */
+@media (max-width: 650px) {
+  .desktop-nav.open {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    padding: 22px 7%;
+    background: #f7f5f0;
+    border-bottom: 1px solid #d8d2c9;
+  }
+  .desktop-nav.open a { font-size: 14px; }
+}
