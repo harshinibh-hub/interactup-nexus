@@ -1,6 +1,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
+import { dispatchInquiryPrefill } from '../api/inquiries'
 import { initiatives, type Initiative } from '../data/initiatives'
 
 type AudienceFilter = 'all' | 'student' | 'college' | 'brand' | 'professional' | 'founder'
@@ -169,7 +170,7 @@ function EcosystemConstellation() {
             </div>
 
             <div className="pillar-grid">
-                {pillars.map((pillar, index) => {
+                {pillars.map((pillar) => {
                     const pillarInitiatives = filteredInitiatives.filter(
                         (initiative) => initiative.pillar === pillar
                     )
@@ -264,7 +265,20 @@ function EcosystemConstellation() {
                             <p>Get in touch to learn more about participation.</p>
                         </div>
 
-                        <a href="#contact" className="initiative-cta">
+                        <a
+                            href="#contact"
+                            className="initiative-cta"
+                            onClick={() =>
+                                dispatchInquiryPrefill({
+                                    inquiryType: 'initiative',
+                                    audienceRole:
+                                        activeFilter === 'all' ? 'student' : activeFilter,
+                                    initiativeSlug: selectedInitiative.id,
+                                    sourceSection: 'ecosystem',
+                                    subject: `Initiative enquiry: ${selectedInitiative.name}`,
+                                })
+                            }
+                        >
                             Enquire about this initiative
                             <ArrowUpRight size={18} />
                         </a>

@@ -2,15 +2,25 @@ import Hero from './components/Hero'
 import EcosystemConstellation from './components/EcosystemConstellation'
 import PathwayCompass from './components/PathwayCompass'
 import ImmersionEstimator from './components/ImmersionEstimator'
+import InquirySection from './components/InquirySection'
+import { dispatchInquiryPrefill } from './api/inquiries'
 import { useEffect, useRef } from 'react'
 import Effects from './components/Effects'
 import Navbar from './components/Navbar'
 import Background from './components/Background'
 import NumbersStrip from './components/NumbersStrip'
+import AdminDashboard from './components/admin/AdminDashboard'
+import TeamDashboard from './components/team/TeamDashboard'
+import StaffLoginPage from './components/portal/StaffLoginPage'
+import { AuthProvider } from './context/AuthContext'
+import { useAuth } from './context/useAuth'
+import { navigate, useLocation } from './lib/router'
 import {
   ArrowDown,
   ArrowUpRight,
-  MessageCircle
+  Loader2,
+  MessageCircle,
+  ShieldAlert,
 } from 'lucide-react'
 import { FaInstagram, FaLinkedinIn } from 'react-icons/fa'
 
@@ -50,7 +60,7 @@ function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
   event.currentTarget.style.visibility = 'hidden'
 }
 
-function App() {
+function PublicWebsite() {
   return (
     <main>
       <CursorOrb />
@@ -119,7 +129,18 @@ function App() {
             <span>Creative collaborations</span>
           </div>
 
-          <a href="#contact" className="primary-button">
+          <a
+            href="#contact"
+            className="primary-button"
+            onClick={() =>
+              dispatchInquiryPrefill({
+                inquiryType: 'brand_collaboration',
+                audienceRole: 'brand',
+                sourceSection: 'brands',
+                subject: 'Brand or institutional collaboration enquiry',
+              })
+            }
+          >
             Let's discuss a collaboration
             <ArrowUpRight size={17} />
           </a>
@@ -178,14 +199,31 @@ function App() {
                   structured, on-ground observations.
                 </p>
 
-                <a
-                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Mystery%20Audit%20project."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-enquiry-link"
-                >
-                  Enquire about this track <ArrowUpRight size={14} />
-                </a>
+                <div className="project-enquiry-actions">
+                  <a
+                    href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Mystery%20Audit%20project."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-enquiry-link"
+                  >
+                    Enquire on WhatsApp <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="project-enquiry-link"
+                    onClick={() =>
+                      dispatchInquiryPrefill({
+                        inquiryType: 'live_project',
+                        audienceRole: 'brand',
+                        trackSlug: 'mystery-audit',
+                        sourceSection: 'projects',
+                        subject: 'Live Project enquiry: Mystery Audit',
+                      })
+                    }
+                  >
+                    Submit project brief <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </details>
           </article>
@@ -205,14 +243,31 @@ function App() {
                   Verify physical assets, record asset details, support tagging
                   and reconcile findings with existing records.
                 </p>
-                <a
-                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Fixed%20Asset%20Audit%20project."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-enquiry-link"
-                >
-                  Enquire about this track <ArrowUpRight size={14} />
-                </a>
+                <div className="project-enquiry-actions">
+                  <a
+                    href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Fixed%20Asset%20Audit%20project."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-enquiry-link"
+                  >
+                    Enquire on WhatsApp <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="project-enquiry-link"
+                    onClick={() =>
+                      dispatchInquiryPrefill({
+                        inquiryType: 'live_project',
+                        audienceRole: 'brand',
+                        trackSlug: 'fixed-asset-audit',
+                        sourceSection: 'projects',
+                        subject: 'Live Project enquiry: Fixed Asset Audit',
+                      })
+                    }
+                  >
+                    Submit project brief <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </details>
 
@@ -233,14 +288,31 @@ function App() {
                   Conduct inventory checks and warehouse verification to help
                   organisations understand stock accuracy.
                 </p>
-                <a
-                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Stock%20Audit%20project."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-enquiry-link"
-                >
-                  Enquire about this track <ArrowUpRight size={14} />
-                </a>
+                <div className="project-enquiry-actions">
+                  <a
+                    href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Stock%20Audit%20project."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-enquiry-link"
+                  >
+                    Enquire on WhatsApp <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="project-enquiry-link"
+                    onClick={() =>
+                      dispatchInquiryPrefill({
+                        inquiryType: 'live_project',
+                        audienceRole: 'brand',
+                        trackSlug: 'stock-audit',
+                        sourceSection: 'projects',
+                        subject: 'Live Project enquiry: Stock Audit',
+                      })
+                    }
+                  >
+                    Submit project brief <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </details>
           </article>
@@ -260,14 +332,31 @@ function App() {
                   Gather primary research through field surveys and understand
                   consumer and youth perspectives across markets.
                 </p>
-                <a
-                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Pan-India%20Market%20and%20Youth%20Research%20project."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-enquiry-link"
-                >
-                  Enquire about this track <ArrowUpRight size={14} />
-                </a>
+                <div className="project-enquiry-actions">
+                  <a
+                    href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Pan-India%20Market%20and%20Youth%20Research%20project."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-enquiry-link"
+                  >
+                    Enquire on WhatsApp <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="project-enquiry-link"
+                    onClick={() =>
+                      dispatchInquiryPrefill({
+                        inquiryType: 'live_project',
+                        audienceRole: 'brand',
+                        trackSlug: 'market-youth-research',
+                        sourceSection: 'projects',
+                        subject: 'Live Project enquiry: Pan-India Market & Youth Research',
+                      })
+                    }
+                  >
+                    Submit project brief <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </details>
           </article>
@@ -288,14 +377,31 @@ function App() {
                   Support campus-based brand launches, student engagement
                   activities and awareness campaigns.
                 </p>
-                <a
-                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Campus%20Activation%20and%20Youth%20Awareness%20project."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-enquiry-link"
-                >
-                  Enquire about this track <ArrowUpRight size={14} />
-                </a>
+                <div className="project-enquiry-actions">
+                  <a
+                    href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Campus%20Activation%20and%20Youth%20Awareness%20project."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-enquiry-link"
+                  >
+                    Enquire on WhatsApp <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="project-enquiry-link"
+                    onClick={() =>
+                      dispatchInquiryPrefill({
+                        inquiryType: 'live_project',
+                        audienceRole: 'brand',
+                        trackSlug: 'campus-activation',
+                        sourceSection: 'projects',
+                        subject: 'Live Project enquiry: Campus Activation & Youth Awareness',
+                      })
+                    }
+                  >
+                    Submit project brief <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </details>
 
@@ -317,14 +423,31 @@ function App() {
                   Enable organisations to collaborate through managed
                   competitions, case leagues and student engagement initiatives.
                 </p>
-                <a
-                  href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Corporate%20Collaboration%20or%20Competition."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-enquiry-link"
-                >
-                  Enquire about this track <ArrowUpRight size={14} />
-                </a>
+                <div className="project-enquiry-actions">
+                  <a
+                    href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20a%20Corporate%20Collaboration%20or%20Competition."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-enquiry-link"
+                  >
+                    Enquire on WhatsApp <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="project-enquiry-link"
+                    onClick={() =>
+                      dispatchInquiryPrefill({
+                        inquiryType: 'live_project',
+                        audienceRole: 'brand',
+                        trackSlug: 'corporate-collaborations',
+                        sourceSection: 'projects',
+                        subject: 'Live Project enquiry: Corporate Collaborations & Competitions',
+                      })
+                    }
+                  >
+                    Submit project brief <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </details>
 
@@ -333,15 +456,33 @@ function App() {
 
         <div className="live-projects-cta">
           <p>Have a project that needs real-world execution?</p>
-          <a
-            href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20discussing%20a%20project%20collaboration."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="primary-button"
-          >
-            Discuss a project
-            <ArrowUpRight size={17} />
-          </a>
+          <div className="live-projects-cta-actions">
+            <a
+              href="https://wa.me/917893529835?text=Hello%20InteractUp!%20I%20am%20interested%20in%20discussing%20a%20project%20collaboration."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="primary-button"
+            >
+              Discuss via WhatsApp
+              <ArrowUpRight size={17} />
+            </a>
+            <a
+              href="#contact"
+              className="inquiry-secondary-btn"
+              onClick={() =>
+                dispatchInquiryPrefill({
+                  inquiryType: 'live_project',
+                  audienceRole: 'brand',
+                  trackSlug: 'mystery-audit',
+                  sourceSection: 'projects',
+                  subject: 'Live Project execution enquiry',
+                })
+              }
+            >
+              Submit project brief
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
         </div>
 
       </section>
@@ -420,7 +561,9 @@ function App() {
       </section>
 
 
-<footer className="site-footer" id="contact">
+      <InquirySection />
+
+<footer className="site-footer">
   <div className="footer-brand">
     <h2>interactup.</h2>
     <p>Ideas are better when shared.</p>
@@ -463,6 +606,160 @@ function App() {
 </footer>
 
     </main>
+  )
+}
+
+function PortalLoadingView({ message }: { message: string }) {
+  return (
+    <div className="portal-root">
+      <div className="portal-login-page">
+        <div className="portal-empty" style={{ minWidth: 280 }}>
+          <Loader2 size={24} className="animate-spin" />
+          <span>{message}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function RedirectingRoute({ to, message }: { to: string; message: string }) {
+  useEffect(() => {
+    navigate(to, { replace: true })
+  }, [to])
+
+  return <PortalLoadingView message={message} />
+}
+
+function PortalForbiddenView({ requiredPortal }: { requiredPortal: 'admin' | 'team' }) {
+  const { signOut } = useAuth()
+  const isAdminRequired = requiredPortal === 'admin'
+
+  return (
+    <div className="portal-root">
+      <div className="portal-login-page">
+        <div className="portal-login-card">
+          <div className="portal-brand-row">
+            <span className="portal-pill-badge">
+              <ShieldAlert size={13} />
+              403 Forbidden
+            </span>
+          </div>
+          <h1>
+            {isAdminRequired
+              ? 'Administrator access required.'
+              : 'Team Coordinator access required.'}
+          </h1>
+          <p className="portal-login-subtitle">
+            {isAdminRequired
+              ? 'Your signed-in team account does not have Administrator permissions to access this route.'
+              : 'Administrator accounts cannot access the Team Portal. Use the Admin Dashboard or sign in with a Team Coordinator account.'}
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="portal-btn portal-btn-primary"
+              onClick={() =>
+                navigate(isAdminRequired ? '/team/dashboard' : '/admin', { replace: true })
+              }
+            >
+              {isAdminRequired ? 'Open Team Dashboard' : 'Open Admin Dashboard'}
+            </button>
+            <button
+              type="button"
+              className="portal-btn portal-btn-secondary"
+              onClick={() => {
+                void signOut().then(() =>
+                  navigate(isAdminRequired ? '/admin/login' : '/team/login', {
+                    replace: true,
+                  }),
+                )
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PortalRoutes({ pathname }: { pathname: string }) {
+  const { user, initializing } = useAuth()
+
+  if (initializing) {
+    return <PortalLoadingView message="Verifying staff session..." />
+  }
+
+  if (pathname === '/admin/login') {
+    if (user?.role === 'admin') {
+      return <RedirectingRoute to="/admin" message="Entering Admin Dashboard..." />
+    }
+    return <StaffLoginPage key="admin" portal="admin" />
+  }
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (!user) {
+      return <RedirectingRoute to="/admin/login" message="Redirecting to Admin Login..." />
+    }
+    if (user.role !== 'admin') {
+      return <PortalForbiddenView requiredPortal="admin" />
+    }
+    return <AdminDashboard />
+  }
+
+  if (pathname === '/team/login') {
+    if (user?.role === 'coordinator') {
+      return <RedirectingRoute to="/team/dashboard" message="Entering Team Dashboard..." />
+    }
+    return <StaffLoginPage key="team" portal="team" />
+  }
+
+  if (pathname === '/team' || pathname === '/team/dashboard' || pathname.startsWith('/team/')) {
+    if (!user) {
+      return <RedirectingRoute to="/team/login" message="Redirecting to Team Login..." />
+    }
+    if (user.role !== 'coordinator') {
+      return <PortalForbiddenView requiredPortal="team" />
+    }
+    return <TeamDashboard />
+  }
+
+  return (
+    <div className="portal-root">
+      <div className="portal-login-page">
+        <div className="portal-login-card">
+          <span className="portal-mono" style={{ color: 'var(--p-peach)' }}>
+            404 NOT FOUND
+          </span>
+          <h1>Page not found.</h1>
+          <p className="portal-login-subtitle">
+            The requested route does not exist on InteractUp Nexus.
+          </p>
+          <button
+            type="button"
+            className="portal-btn portal-btn-primary"
+            onClick={() => navigate('/', { replace: true })}
+          >
+            Return to Homepage
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function App() {
+  const { pathname } = useLocation()
+
+  if (pathname === '/') {
+    return <PublicWebsite />
+  }
+
+  return (
+    <AuthProvider>
+      <PortalRoutes pathname={pathname} />
+    </AuthProvider>
   )
 }
 

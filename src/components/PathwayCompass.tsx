@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Copy, RotateCcw } from 'lucide-react'
 import { initiatives } from '../data/initiatives'
 import type { Initiative } from '../data/initiatives'
@@ -133,12 +133,81 @@ function getRecommendations(answers: Answers): Initiative[] {
         .slice(0, 3)
 }
 
+const VALID_ROLES: Role[] = ['student', 'professional', 'college', 'brand', 'founder']
+const VALID_GOALS: Goal[] = [
+    'communication',
+    'career',
+    'experience',
+    'entrepreneurship',
+    'networking',
+]
+const VALID_BANDWIDTHS: Bandwidth[] = ['low', 'medium', 'high']
+
+function getInitialPathwayState(): {
+    role: Role | ''
+    goal: Goal | ''
+    bandwidth: Bandwidth | ''
+    completed: boolean
+} {
+    if (typeof window === 'undefined') {
+        return { role: '', goal: '', bandwidth: '', completed: false }
+    }
+
+    const params = new URLSearchParams(window.location.search)
+    const sharedRole = params.get('role')
+    const sharedGoal = params.get('goal')
+    const sharedBandwidth = params.get('bandwidth')
+
+    if (
+        sharedRole &&
+        VALID_ROLES.includes(sharedRole as Role) &&
+        sharedGoal &&
+        VALID_GOALS.includes(sharedGoal as Goal) &&
+        sharedBandwidth &&
+        VALID_BANDWIDTHS.includes(sharedBandwidth as Bandwidth)
+    ) {
+        return {
+            role: sharedRole as Role,
+            goal: sharedGoal as Goal,
+            bandwidth: sharedBandwidth as Bandwidth,
+            completed: true,
+        }
+    }
+
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY)
+        if (saved) {
+            const parsed = JSON.parse(saved) as Partial<Answers>
+            if (
+                parsed.role &&
+                VALID_ROLES.includes(parsed.role) &&
+                parsed.goal &&
+                VALID_GOALS.includes(parsed.goal) &&
+                parsed.bandwidth &&
+                VALID_BANDWIDTHS.includes(parsed.bandwidth)
+            ) {
+                return {
+                    role: parsed.role,
+                    goal: parsed.goal,
+                    bandwidth: parsed.bandwidth,
+                    completed: true,
+                }
+            }
+        }
+    } catch {
+        localStorage.removeItem(STORAGE_KEY)
+    }
+
+    return { role: '', goal: '', bandwidth: '', completed: false }
+}
+
 function PathwayCompass() {
+    const [initial] = useState(getInitialPathwayState)
     const [step, setStep] = useState(0)
-    const [role, setRole] = useState<Role | ''>('')
-    const [goal, setGoal] = useState<Goal | ''>('')
-    const [bandwidth, setBandwidth] = useState<Bandwidth | ''>('')
-    const [completed, setCompleted] = useState(false)
+    const [role, setRole] = useState<Role | ''>(initial.role)
+    const [goal, setGoal] = useState<Goal | ''>(initial.goal)
+    const [bandwidth, setBandwidth] = useState<Bandwidth | ''>(initial.bandwidth)
+    const [completed, setCompleted] = useState(initial.completed)
     const [copied, setCopied] = useState(false)
 
     const answers: (Role | Goal | Bandwidth | '')[] = [
@@ -156,51 +225,6 @@ function PathwayCompass() {
         completed && role && goal && bandwidth
             ? getRecommendations({ role, goal, bandwidth })
             : []
-
-    // Restore a previously saved or shared pathway.
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search)
-
-        const sharedRole = params.get('role')
-        const sharedGoal = params.get('goal')
-        const sharedBandwidth = params.get('bandwidth')
-
-        const validRoles = ['student', 'professional', 'college', 'brand', 'founder']
-        const validGoals = ['communication', 'career', 'experience', 'entrepreneurship', 'networking']
-        const validBandwidths = ['low', 'medium', 'high']
-
-        if (
-            sharedRole && validRoles.includes(sharedRole) &&
-            sharedGoal && validGoals.includes(sharedGoal) &&
-            sharedBandwidth && validBandwidths.includes(sharedBandwidth)
-        ) {
-            setRole(sharedRole as Role)
-            setGoal(sharedGoal as Goal)
-            setBandwidth(sharedBandwidth as Bandwidth)
-            setCompleted(true)
-            return
-        }
-
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY)
-            if (!saved) return
-
-            const parsed = JSON.parse(saved) as Answers
-
-            if (
-                validRoles.includes(parsed.role) &&
-                validGoals.includes(parsed.goal) &&
-                validBandwidths.includes(parsed.bandwidth)
-            ) {
-                setRole(parsed.role)
-                setGoal(parsed.goal)
-                setBandwidth(parsed.bandwidth)
-                setCompleted(true)
-            }
-        } catch {
-            localStorage.removeItem(STORAGE_KEY)
-        }
-    }, [])
 
     const handleContinue = () => {
         if (!selectedValue) return

@@ -10,9 +10,12 @@ import {
   Menu,
   Moon,
   Sun,
+  UserRound,
   Users,
   X,
 } from 'lucide-react'
+import { useScrollSpy } from '../hooks/useScrollSpy'
+import { navigate } from '../lib/router'
 import './navbar.css'
 
 const items = [
@@ -43,7 +46,7 @@ function startingTheme() {
 
 function Navbar() {
   const [theme, setTheme] = useState<'light' | 'dark'>(startingTheme)
-  const [active, setActive] = useState('home')
+  const { activeNavId: active, notifyProgrammaticNavigation } = useScrollSpy()
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdown, setDropdown] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0 })
@@ -58,22 +61,6 @@ function Navbar() {
     }
   }, [theme])
 
-  // Highlight the section currently on screen.
-  useEffect(() => {
-    const onScroll = () => {
-      const marker = window.innerHeight * 0.4
-      let current = 'home'
-      items.forEach(({ id }) => {
-        const section = document.getElementById(id)
-        if (section && section.getBoundingClientRect().top <= marker) current = id
-      })
-      setActive(current)
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   // Slide the highlight under the active item.
   useEffect(() => {
     const move = () => {
@@ -81,7 +68,7 @@ function Navbar() {
       if (node) setPill({ left: node.offsetLeft, width: node.offsetWidth })
     }
     move()
-    void document.fonts.ready.then(move)
+    void document.fonts?.ready?.then(move)
     window.addEventListener('resize', move)
     return () => window.removeEventListener('resize', move)
   }, [active])
@@ -107,6 +94,12 @@ function Navbar() {
     })
   }
 
+  const handleSectionSelect = (sectionId: string) => {
+    notifyProgrammaticNavigation(sectionId)
+    setMenuOpen(false)
+    setDropdown(false)
+  }
+
   const close = () => {
     setMenuOpen(false)
     setDropdown(false)
@@ -114,7 +107,11 @@ function Navbar() {
 
   return (
     <header className="nav-shell">
-      <a href="#home" className="brand" onClick={close}>
+      <a
+        href="#home"
+        className="brand"
+        onClick={() => handleSectionSelect('home')}
+      >
         <span className="brand-mark">i.</span>
         <span className="brand-name">interact<span className="brand-light">up</span></span>
       </a>
@@ -132,7 +129,12 @@ function Navbar() {
             onMouseEnter={() => children && setDropdown(true)}
             onMouseLeave={() => children && setDropdown(false)}
           >
-            <a href={`#${id}`} className={active === id ? 'active' : ''} onClick={close}>
+            <a
+              href={`#${id}`}
+              className={active === id ? 'active' : ''}
+              aria-current={active === id ? 'location' : undefined}
+              onClick={() => handleSectionSelect(id)}
+            >
               <Icon size={15} />
               {label}
             </a>
@@ -150,7 +152,11 @@ function Navbar() {
                 </button>
                 <div className={`nav-dropdown ${dropdown ? 'show' : ''}`}>
                   {children.map((child) => (
-                    <a key={child.href} href={child.href} onClick={close}>
+                    <a
+                      key={child.href}
+                      href={child.href}
+                      onClick={() => handleSectionSelect(child.href.slice(1))}
+                    >
                       {child.label}
                     </a>
                   ))}
@@ -171,7 +177,11 @@ function Navbar() {
           {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
         </button>
 
-        <a href="#contact" className="nav-cta" onClick={close}>
+        <a
+          href="#contact"
+          className="nav-cta"
+          onClick={() => handleSectionSelect('contact')}
+        >
           Let's connect <ArrowUpRight size={15} />
         </a>
 
@@ -184,6 +194,20 @@ function Navbar() {
         >
           {menuOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
+
+        <a
+          href="/team/login"
+          className="nav-round nav-team-link"
+          aria-label="Team Login"
+          title="Team Login"
+          onClick={(event) => {
+            event.preventDefault()
+            close()
+            navigate('/team/login')
+          }}
+        >
+          <UserRound size={17} />
+        </a>
       </div>
     </header>
   )
