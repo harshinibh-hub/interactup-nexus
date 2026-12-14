@@ -2,12 +2,14 @@ import Hero from './components/Hero'
 import EcosystemConstellation from './components/EcosystemConstellation'
 import PathwayCompass from './components/PathwayCompass'
 import ImmersionEstimator from './components/ImmersionEstimator'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import Effects from './components/Effects'
+import Navbar from './components/Navbar'
+import Background from './components/Background'
+import NumbersStrip from './components/NumbersStrip'
 import {
   ArrowDown,
   ArrowUpRight,
-  Menu,
   MessageCircle
 } from 'lucide-react'
 import { FaInstagram, FaLinkedinIn } from 'react-icons/fa'
@@ -44,62 +46,26 @@ function CursorOrb() {
   return <div className="cursor-orb" ref={orbRef} aria-hidden="true" />
 }
 
-const navigation = [
-  { label: 'Home', href: '#home' },
-  { label: 'Ecosystem', href: '#ecosystem' },
-  { label: 'Immersion', href: '#immersion' },
-  { label: 'Live Projects', href: '#projects' },
-  { label: 'Community', href: '#community' },
-]
-
 function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
   event.currentTarget.style.visibility = 'hidden'
 }
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-
   return (
     <main>
       <CursorOrb />
       <Effects />
+      <Background />
 
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <div className="ambient ambient-three" />
 
-      <header className="site-header">
-        <a href="#home" className="brand">
-          <span className="brand-mark">i.</span>
-          <span>interact<span className="brand-light">up</span></span>
-        </a>
-
-        <nav
-          className={`desktop-nav ${menuOpen ? 'open' : ''}`}
-          aria-label="Main navigation"
-        >
-          {navigation.map((item) => (
-            <a key={item.label} href={item.href} onClick={() => setMenuOpen(false)}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <a href="#contact" className="header-cta">
-          Let's connect <ArrowUpRight size={16} />
-        </a>
-
-        <button
-          className="mobile-menu"
-          aria-label="Open navigation"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          <Menu size={23} />
-        </button>
-      </header>
+      <Navbar />
 
       <Hero />
+
+      <NumbersStrip />
 
       <section className="intro-strip" id="about">
         <span className="strip-label">THE BIGGER PICTURE</span>
