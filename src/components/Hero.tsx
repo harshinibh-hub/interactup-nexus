@@ -96,7 +96,7 @@ function Hero() {
         <div className="art-orbit orbit-two" />
 
         <div className="art-label label-top">
-          <span>01 / CONNECT</span>
+          <span>CONNECT</span>
           <span>↗</span>
         </div>
 
@@ -115,12 +115,6 @@ function Hero() {
         <div className="art-label label-bottom">
           <span>PEOPLE · IDEAS · POSSIBILITIES</span>
         </div>
-      </div>
-
-      <div className="hero-index">
-        <span>01</span>
-        <span className="index-divider" />
-        <span>05</span>
       </div>
     </section>
   )

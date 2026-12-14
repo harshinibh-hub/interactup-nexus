@@ -80,7 +80,7 @@ function App() {
       <PathwayCompass />
 
       <section className="destination-section muted-section" id="immersion">
-        <span className="section-kicker">02 — EXPERIENCE</span>
+        <span className="section-kicker">EXPERIENCE</span>
         <h2>University Immersion.</h2>
         <p>
           A 2–7 day experiential learning programme in New Delhi,
@@ -99,7 +99,7 @@ function App() {
         </div>
 
         <div className="collab-content">
-          <span className="section-kicker">03 — COLLABORATE</span>
+          <span className="section-kicker">COLLABORATE</span>
 
           <h2>
             Make your brand
@@ -134,7 +134,7 @@ function App() {
 
       <section className="destination-section live-projects-section" id="projects">
         <div className="live-projects-intro">
-          <span className="section-kicker">04 — LIVE PROJECTS / PAN-INDIA</span>
+          <span className="section-kicker">LIVE PROJECTS / PAN-INDIA</span>
 
           <div className="live-projects-heading">
             <h2>
@@ -158,13 +158,13 @@ function App() {
 
         <div className="live-projects-grid">
           <article className="live-project-card project-featured">
-            <span className="project-number">01 / AUDIT</span>
+            <span className="project-number">AUDIT</span>
             <div className="project-visual project-visual-audit">
               <img
                 src="/images/live-projects/mystery-audit.jpg" onError={hideBrokenImage}
                 alt="Retail store experience audit"
               />
-              <span className="project-image-label">FIELD NOTES / 01</span>
+              <span className="project-image-label">FIELD NOTES</span>
             </div>
             <h3>Mystery Audit</h3>
             <p>Understand customer experiences through structured store and branch audits.</p>
@@ -191,10 +191,10 @@ function App() {
           </article>
 
           <article className="live-project-card">
-            <span className="project-number">02 / VERIFICATION</span>
+            <span className="project-number">VERIFICATION</span>
             <div className="project-visual project-visual-assets">
               <img src="/images/live-projects/fixed-assets.jpg" onError={hideBrokenImage} alt="Fixed asset verification" />
-              <span className="project-image-label">ASSET RECORDS / 02</span>
+              <span className="project-image-label">ASSET RECORDS</span>
             </div>
             <h3>Fixed Asset Audit</h3>
             <p>Physical asset verification, tagging and reconciliation.</p>
@@ -219,10 +219,10 @@ function App() {
           </article>
 
           <article className="live-project-card">
-            <span className="project-number">03 / INVENTORY</span>
+            <span className="project-number">INVENTORY</span>
             <div className="project-visual project-visual-stock">
               <img src="/images/live-projects/stock-audit.jpg" onError={hideBrokenImage} alt="Warehouse inventory audit" />
-              <span className="project-image-label">INVENTORY / 03</span>
+              <span className="project-image-label">INVENTORY</span>
             </div>
             <h3>Stock Audit</h3>
             <p>Warehouse and inventory verification through on-ground teams.</p>
@@ -246,10 +246,10 @@ function App() {
           </article>
 
           <article className="live-project-card project-featured">
-            <span className="project-number">04 / RESEARCH</span>
+            <span className="project-number">RESEARCH</span>
             <div className="project-visual project-visual-research">
               <img src="/images/live-projects/market-research.jpg" onError={hideBrokenImage} alt="Market research fieldwork" />
-              <span className="project-image-label">FIELD RESEARCH / 04</span>
+              <span className="project-image-label">FIELD RESEARCH</span>
             </div>
             <h3>Pan-India Market & Youth Research</h3>
             <p>Primary research, field surveys and insights into youth markets.</p>
@@ -273,10 +273,10 @@ function App() {
           </article>
 
           <article className="live-project-card">
-            <span className="project-number">05 / ACTIVATION</span>
+            <span className="project-number">ACTIVATION</span>
             <div className="project-visual project-visual-campus">
               <img src="/images/live-projects/campus-activation.jpg" onError={hideBrokenImage} alt="Campus activation event" />
-              <span className="project-image-label">CAMPUS CULTURE / 05</span>
+              <span className="project-image-label">CAMPUS CULTURE</span>
             </div>
             <h3>Campus Activation & Youth Awareness</h3>
             <p>Campus brand launches, engagement and awareness campaigns.</p>
@@ -302,10 +302,10 @@ function App() {
           </article>
 
           <article className="live-project-card">
-            <span className="project-number">06 / COLLABORATION</span>
+            <span className="project-number">COLLABORATION</span>
             <div className="project-visual project-visual-corporate">
               <img src="/images/live-projects/corporate-collaboration.jpg" onError={hideBrokenImage} alt="Corporate collaboration" />
-              <span className="project-image-label">COLLABORATION / 06</span>
+              <span className="project-image-label">COLLABORATION</span>
             </div>
             <h3>Corporate Collaborations & Competitions</h3>
             <p>Managed corporate competitions, case leagues and collaborations.</p>
@@ -347,7 +347,7 @@ function App() {
       </section>
       <section className="destination-section community-section" id="community">
         <div className="community-intro">
-          <span className="section-kicker">05 — BELONG / COMMUNITY</span>
+          <span className="section-kicker">BELONG / COMMUNITY</span>
 
           <div className="community-heading">
             <h2>
@@ -364,10 +364,7 @@ function App() {
 
         <div className="community-grid">
           <article className="community-card community-card-featured">
-            <span className="community-number">01 / CONNECTION</span>
-            <div className="community-visual community-visual-one">
-              <span>01</span>
-            </div>
+            <span className="community-number">CONNECTION</span>
             <h3>Core Student Community</h3>
             <p>A student community centred on communication, participation and peer connection.</p>
             <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener noreferrer" className="community-explore-link">
@@ -376,10 +373,7 @@ function App() {
           </article>
 
           <article className="community-card">
-            <span className="community-number">02 / COMMUNICATION</span>
-            <div className="community-visual community-visual-two">
-              <span>02</span>
-            </div>
+            <span className="community-number">COMMUNICATION</span>
             <h3>Fluency & Weekend Sessions</h3>
             <p>Speaking and fluency practice through small-group sessions and weekend activities.</p>
             <a href="https://docs.google.com/forms/d/e/1FAIpQLSfCyGthrh57KDbl2XT_Nc4DkMB6TRXofwdxdWgghfOvIvaNAw/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
@@ -388,10 +382,7 @@ function App() {
           </article>
 
           <article className="community-card">
-            <span className="community-number">03 / LEARNING</span>
-            <div className="community-visual community-visual-three">
-              <span>03</span>
-            </div>
+            <span className="community-number">LEARNING</span>
             <h3>Mind Nutrients</h3>
             <p>An initiative focused on learning, ideas and personal development.</p>
             <a href="https://docs.google.com/forms/d/e/1FAIpQLSdMgxPpXSfm_bcM1-k07zxvt1ebTF9380SFG9hGs9sjRzjGEw/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
@@ -400,10 +391,7 @@ function App() {
           </article>
 
           <article className="community-card community-card-featured">
-            <span className="community-number">04 / PERSONAL BRANDING</span>
-            <div className="community-visual community-visual-four">
-              <span>04</span>
-            </div>
+            <span className="community-number">PERSONAL BRANDING</span>
             <h3>LinkedIn Personal Branding</h3>
             <p>An initiative focused on professional presence and personal branding.</p>
             <a href="https://docs.google.com/forms/d/e/1FAIpQLScZCuHtlNmtVWwxVG78iW3CJaXpLPelIIygCR04JWJF6IbDqA/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
@@ -412,10 +400,7 @@ function App() {
           </article>
 
           <article className="community-card">
-            <span className="community-number">05 / IDEAS & INSIGHTS</span>
-            <div className="community-visual community-visual-five">
-              <span>05</span>
-            </div>
+            <span className="community-number">IDEAS & INSIGHTS</span>
             <h3>InspireTalk</h3>
             <p>A platform for sharing ideas, insights and professional experiences.</p>
             <a href="https://docs.google.com/forms/d/e/1FAIpQLSeScSZcuZVs191TnoDtgXVewBNt3OhssblJOaF_JRnWg0Ch0g/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">
@@ -424,10 +409,7 @@ function App() {
           </article>
 
           <article className="community-card">
-            <span className="community-number">06 / NETWORKING</span>
-            <div className="community-visual community-visual-six">
-              <span>06</span>
-            </div>
+            <span className="community-number">NETWORKING</span>
             <h3>InteractUp Professionals</h3>
             <p>A professional connection and development initiative.</p>
             <a href="https://docs.google.com/forms/d/e/1FAIpQLSfBtvqUCL3IMeqsqJI3f6cVTsBszD64mfEJLnI3u9aNQgnTiA/viewform" target="_blank" rel="noopener noreferrer" className="community-explore-link">

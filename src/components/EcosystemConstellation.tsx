@@ -130,7 +130,7 @@ function EcosystemConstellation() {
             ref={sectionRef}>
             <div className="ecosystem-heading">
                 <div>
-                    <span className="section-kicker">01 — THE ECOSYSTEM</span>
+                    <span className="section-kicker">THE ECOSYSTEM</span>
                     <h2>
                         One ecosystem.
                         <br />
@@ -177,9 +177,8 @@ function EcosystemConstellation() {
                     return (
                         <div className="pillar-card" key={pillar}>
                             <div className="pillar-card-heading">
-                                <span>0{index + 1}</span>
                                 <span className="pillar-count">
-                                    {String(pillarInitiatives.length).padStart(2, '0')}
+                                    {pillarInitiatives.length} {pillarInitiatives.length === 1 ? 'initiative' : 'initiatives'}
                                 </span>
                             </div>
 

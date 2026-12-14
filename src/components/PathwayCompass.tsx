@@ -291,7 +291,7 @@ function PathwayCompass() {
         <section className="pathway-section" id="pathway-compass">
             <div className="pathway-heading">
                 <span className="section-kicker">
-                    02 — FIND YOUR DIRECTION
+                    FIND YOUR DIRECTION
                 </span>
 
                 <h2>
@@ -316,7 +316,6 @@ function PathwayCompass() {
                                     className={`pathway-progress-item ${index <= step ? 'progress-active' : ''
                                         }`}
                                 >
-                                    <span>{question.number}</span>
                                     <div />
                                 </div>
                             ))}
@@ -405,7 +404,7 @@ function PathwayCompass() {
                                 return (
                                     <div className="pathway-stage" key={title}>
                                         <span className="pathway-stage-number">
-                                            0{index + 1}
+                                            ✦
                                         </span>
 
                                         <div>
