@@ -1,0 +1,55 @@
+.page-section { min-height: 60vh; }
+
+.explore-grid,
+.certificate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.explore-card,
+.certificate,
+.arena-card,
+.announcement,
+.empty-state {
+  background: light-dark(#fff, #24201d);
+  border: 1px solid light-dark(#eaded9, #3a332e);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.explore-card { display: grid; gap: 10px; transition: translate 0.25s ease, border-color 0.25s ease; }
+.explore-card:hover { translate: 0 -5px; border-color: #e04f26; }
+.explore-card svg { color: #e04f26; }
+.explore-card strong { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; }
+.explore-card span, .certificate span, .page-note { color: light-dark(#6d6761, #b8b0a8); font-size: 13px; }
+
+.arena-card { margin: 32px 0; max-width: 620px; position: relative; }
+.demo-badge {
+  position: absolute; top: 16px; right: 16px;
+  padding: 4px 12px; border-radius: 20px;
+  background: #e04f26; color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase;
+}
+.arena-stats { display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 20px; }
+.arena-stats span { display: block; font-size: 12px; }
+.arena-stats strong { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 500; }
+.arena-bar { height: 8px; border-radius: 8px; background: light-dark(#faefed, #3a332e); overflow: hidden; }
+.arena-bar span { display: block; height: 100%; background: #e04f26; transition: width 0.5s ease; }
+.arena-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.arena-actions button { border: 0; cursor: pointer; }
+.ghost-button {
+  padding: 12px 18px; font-size: 12px; font-weight: 700; cursor: pointer;
+  background: light-dark(#faefed, #322b27); color: inherit; border: 0;
+}
+.certificate { display: grid; gap: 8px; }
+.certificate.unlocked { border-color: #e04f26; }
+.certificate.unlocked svg { color: #e04f26; }
+.page-note { margin-top: 24px; }
+
+.empty-state { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 56px 24px; max-width: 720px; margin-top: 24px; }
+.empty-state svg { color: #e04f26; }
+.announcement { max-width: 720px; margin-top: 16px; }
+.announcement h3 { font-family: 'Fraunces', serif; font-size: 24px; margin: 8px 0; }
+.announcement p { white-space: pre-line; }
+.announcement time { font-size: 12px; color: #e04f26; }
