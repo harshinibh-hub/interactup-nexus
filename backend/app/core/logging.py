@@ -9,7 +9,8 @@ from typing import Any
 _request_id_ctx: ContextVar[str] = ContextVar("request_id", default="-")
 
 _SENSITIVE_PATTERN = re.compile(
-    r"(password|secret|token|authorization|cookie|database_url)", re.IGNORECASE
+    r"(password|secret|token|authorization|cookie|database_url|api_key|gemini|x-goog-api-key)",
+    re.IGNORECASE,
 )
 
 

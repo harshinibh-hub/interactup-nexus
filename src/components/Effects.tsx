@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { SECTION_PAGE } from '../lib/pages'
-import { navigate } from '../lib/router'
+import {
+  markProgrammaticScrollHandled,
+  navigate,
+  normalizePathname,
+} from '../lib/router'
+import { scrollToSectionElement } from '../hooks/useScrollSpy'
 import './effects.css'
 
 type Ripple = { id: number; x: number; y: number }
@@ -85,27 +90,59 @@ function Effects({ page }: { page?: string }) {
       const target = event.target instanceof Element ? event.target : null
       const link = target?.closest('a[href]')
       const href = link?.getAttribute('href') ?? ''
-      if (link?.getAttribute('target') === '_blank') return
+      if (!href || link?.getAttribute('target') === '_blank') return
+      if (/^(mailto:|tel:|https?:)/i.test(href)) return
 
-      const id = href.startsWith('#') ? href.slice(1) : href.split('#')[1]
-      const onThisPage = href.startsWith('#') && Boolean(document.getElementById(id))
-      let to = ''
-      if (href.startsWith('/') && !href.startsWith('//')) to = href
-      else if (href.startsWith('#') && !onThisPage && SECTION_PAGE[id]) {
-        to = `${SECTION_PAGE[id]}${href}`
+      const currentPath = normalizePathname(window.location.pathname)
+      let targetUrl: URL
+      try {
+        targetUrl = new URL(href, window.location.origin)
+      } catch {
+        return
       }
-      if (!to && !onThisPage) return
+
+      if (targetUrl.origin !== window.location.origin) return
+
+      const targetPath = normalizePathname(targetUrl.pathname)
+      const id = targetUrl.hash ? targetUrl.hash.slice(1) : ''
+
+      let to = ''
+      let samePage = false
+
+      if (href.startsWith('#')) {
+        const elementOnPage = Boolean(id && document.getElementById(id))
+        if (elementOnPage) {
+          samePage = true
+          to = `${currentPath}${window.location.search}#${id}`
+        } else if (SECTION_PAGE[id]) {
+          to = `${SECTION_PAGE[id]}#${id}`
+          samePage = normalizePathname(SECTION_PAGE[id]) === currentPath
+        }
+      } else if (href.startsWith('/') && !href.startsWith('//')) {
+        to = `${targetPath}${targetUrl.search}${targetUrl.hash}`
+        if (targetPath === '/' && !targetUrl.hash && !targetUrl.search) {
+          to = '/#home'
+        }
+        samePage = targetPath === currentPath
+      }
+
+      if (!to && !samePage) return
 
       event.preventDefault()
-      const change = () => {
-        if (to) flushSync(() => navigate(to, { scrollTop: false }))
-        else history.pushState(null, '', href)
-        const section = id ? document.getElementById(id) : null
-        if (section) section.scrollIntoView({ behavior: 'instant' })
-        else window.scrollTo({ top: 0, behavior: 'instant' })
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      const targetSectionId = id || (targetPath === '/' ? 'home' : '')
+
+      if (samePage) {
+        markProgrammaticScrollHandled(targetSectionId)
+        navigate(to, { scrollTop: false })
+        scrollToSectionElement(targetSectionId, calm ? 'auto' : 'smooth')
+        return
       }
 
-      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      const change = () => {
+        flushSync(() => navigate(to, { scrollTop: false }))
+      }
+
       if (!document.startViewTransition || calm) return change()
 
       const root = document.documentElement

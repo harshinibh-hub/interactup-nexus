@@ -1,6 +1,6 @@
 import type { ApiErrorBody, ApiFieldError } from './types'
 
-const DEFAULT_TIMEOUT_MS = 12000
+const DEFAULT_TIMEOUT_MS = 60000
 
 export class ApiClientError extends Error {
   readonly status: number

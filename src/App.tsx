@@ -11,16 +11,24 @@ import Navbar from './components/Navbar'
 import Background from './components/Background'
 import NumbersStrip from './components/NumbersStrip'
 import StreakArena from './pages/StreakArena'
+import SpeakerBooth from './pages/SpeakerBooth'
 import Announcements from './pages/Announcements'
 import ExploreCards from './pages/ExploreCards'
 import { PUBLIC_PAGES, SECTION_PAGE } from './lib/pages'
+import { useScrollSpy, scrollToSectionElement } from './hooks/useScrollSpy'
 import AdminDashboard from './components/admin/AdminDashboard'
 import TeamDashboard from './components/team/TeamDashboard'
 import StaffLoginPage from './components/portal/StaffLoginPage'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { useAuth } from './context/useAuth'
-import { navigate, useLocation } from './lib/router'
+import {
+  consumeHandledScroll,
+  navigate,
+  notifyScrollSpyProgrammatic,
+  replaceHashSilently,
+  useLocation,
+} from './lib/router'
 import ThemeToggle from './components/ThemeToggle'
 import {
   ArrowDown,
@@ -67,27 +75,55 @@ function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
   event.currentTarget.style.visibility = 'hidden'
 }
 
-function PublicWebsite({ page }: { page: string }) {
+function PublicWebsite({ page, hash }: { page: string; hash: string }) {
+  const { activeSectionId } = useScrollSpy(page)
+  const prevPageRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+  }, [])
+
   useEffect(() => {
     // Older links such as "/#projects" or "/?role=..." go to their new page.
-    const { pathname, search, hash } = window.location
+    const { pathname, search } = window.location
+    const currentHash = window.location.hash
     if (pathname === '/') {
-      const target = search.includes('role=') ? '/ecosystem' : SECTION_PAGE[hash.slice(1)]
+      const target = search.includes('role=') ? '/ecosystem' : SECTION_PAGE[currentHash.slice(1)]
       if (target && target !== '/') {
-        navigate(`${target}${search}${hash}`, { replace: true })
+        prevPageRef.current = target
+        navigate(`${target}${search}${currentHash}`, { replace: true })
         return
       }
+      if (!currentHash) {
+        replaceHashSilently('home')
+      }
     }
-    const section = hash ? document.getElementById(hash.slice(1)) : null
-    if (section) section.scrollIntoView({ behavior: 'instant' })
-    else window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [page])
+
+    const pageChanged = prevPageRef.current !== page
+    prevPageRef.current = page
+
+    // Same-page link clicks already started smooth scrolling in Effects.tsx.
+    if (consumeHandledScroll() && !pageChanged) {
+      return
+    }
+
+    const targetId = (currentHash || hash).replace(/^#/, '')
+    if (targetId) {
+      notifyScrollSpyProgrammatic(targetId)
+    }
+
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const behavior: ScrollBehavior = pageChanged || calm ? 'instant' : 'smooth'
+    scrollToSectionElement(targetId, behavior)
+  }, [page, hash])
 
   return (
     <main>
       <CursorOrb />
       <Effects page={page} />
-      <Assistant page={page} />
+      <Assistant page={page} activeSectionId={activeSectionId} />
       <div className="scroll-progress" aria-hidden="true" />
       <Background />
 
@@ -95,7 +131,7 @@ function PublicWebsite({ page }: { page: string }) {
       <div className="ambient ambient-two" />
       <div className="ambient ambient-three" />
 
-      <Navbar />
+      <Navbar activeSectionId={activeSectionId} />
 
       {page === '/' && (
         <>
@@ -602,6 +638,7 @@ function PublicWebsite({ page }: { page: string }) {
       </section>
       )}
 
+      {page === '/booth' && <SpeakerBooth />}
       {page === '/streak' && <StreakArena />}
       {page === '/announcements' && <Announcements />}
 
@@ -800,12 +837,12 @@ function PortalRoutes({ pathname }: { pathname: string }) {
 }
 
 function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   return (
     <ThemeProvider>
       {PUBLIC_PAGES.includes(pathname) ? (
-        <PublicWebsite page={pathname} />
+        <PublicWebsite page={pathname} hash={hash} />
       ) : (
         <AuthProvider>
           <PortalRoutes pathname={pathname} />

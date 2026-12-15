@@ -57,3 +57,16 @@ def limit_auth_attempts(
         max_requests=settings.rate_limit_auth_max,
         window_seconds=settings.rate_limit_auth_window_seconds,
     )
+
+
+def limit_public_ai_requests(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> None:
+    _enforce_rate_limit(
+        request=request,
+        settings=settings,
+        scope="public_ai",
+        max_requests=settings.rate_limit_ai_max,
+        window_seconds=settings.rate_limit_ai_window_seconds,
+    )
