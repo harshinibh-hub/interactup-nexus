@@ -1,6 +1,7 @@
 
 import { useMemo, useState } from 'react'
-import { Printer, Copy, Check } from 'lucide-react'
+import { Printer, Copy, Check, ArrowUpRight } from 'lucide-react'
+import { dispatchInquiryPrefill } from '../api/inquiries'
 
 export default function ImmersionEstimator() {
     const [students, setStudents] = useState(20)
@@ -130,15 +131,33 @@ Final programme scope, inclusions and pricing are subject to confirmation by Int
                     </div>
 
                     <div className="estimator-actions">
-                        <button onClick={copyBrief}>
+                        <button type="button" onClick={copyBrief}>
                             {copied ? <Check size={16} /> : <Copy size={16} />}
                             {copied ? 'Copied' : 'Copy proposal brief'}
                         </button>
 
-                        <button onClick={() => window.print()}>
+                        <button type="button" onClick={() => window.print()}>
                             <Printer size={16} />
                             Print estimate
                         </button>
+
+                        <a
+                            href="#contact"
+                            className="estimator-enquire-link"
+                            onClick={() =>
+                                dispatchInquiryPrefill({
+                                    inquiryType: 'immersion',
+                                    audienceRole: 'college',
+                                    cohortStudents: students,
+                                    programmeDays: days,
+                                    sourceSection: 'immersion',
+                                    subject: `University Immersion enquiry (${students} students, ${days} days)`,
+                                })
+                            }
+                        >
+                            Enquire for cohort
+                            <ArrowUpRight size={16} />
+                        </a>
                     </div>
 
                     <p className="estimator-disclaimer">
