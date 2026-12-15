@@ -43,7 +43,7 @@ function Background() {
     const resize = () => {
       width = window.innerWidth
       height = window.innerHeight
-      const ratio = Math.min(window.devicePixelRatio, 2)
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
       back.width = width * ratio
       back.height = height * ratio
       bg.setTransform(ratio, 0, 0, ratio, 0, 0)
@@ -120,6 +120,7 @@ function Background() {
     }
 
     const onMouse = (event: MouseEvent) => {
+      if (width <= 0 || height <= 0) return
       mouseX = event.clientX / width - 0.5
       mouseY = event.clientY / height - 0.5
     }

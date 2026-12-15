@@ -47,8 +47,10 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = Field(default=7, ge=1, le=30)
     ip_hash_pepper: str = Field(default="CHANGE_ME_DEV_ONLY_IP_HASH_PEPPER_REPLACE_ME")
 
-    # CORS
+    # CORS & cookie deployment behavior
     cors_allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    cookie_domain: str | None = None
 
     # Request limits & anti-abuse
     max_request_body_bytes: int = Field(default=65536, ge=1024, le=1048576)
@@ -94,6 +96,10 @@ class Settings(BaseSettings):
         if "*" in self.cors_origins_list:
             raise ValueError("Wildcard '*' CORS origin is not allowed with authenticated endpoints.")
 
+        if self.cookie_domain is not None:
+            cleaned_domain = self.cookie_domain.strip()
+            self.cookie_domain = cleaned_domain or None
+
         if self.app_env == "production":
             if self.debug:
                 raise ValueError("DEBUG must be false in production.")
@@ -105,6 +111,8 @@ class Settings(BaseSettings):
                 raise ValueError("DATABASE_URL contains placeholder credentials in production.")
             if not self.cors_origins_list:
                 raise ValueError("CORS_ALLOWED_ORIGINS must specify explicit origins in production.")
+            if "enable_openapi_docs" not in self.model_fields_set:
+                self.enable_openapi_docs = False
 
         return self
 

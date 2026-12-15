@@ -802,14 +802,10 @@ function PortalRoutes({ pathname }: { pathname: string }) {
 function App() {
   const { pathname } = useLocation()
 
-  if (PUBLIC_PAGES.includes(pathname)) {
-    return <PublicWebsite page={pathname} />
-  }
-
   return (
     <ThemeProvider>
-      {pathname === '/' ? (
-        <PublicWebsite />
+      {PUBLIC_PAGES.includes(pathname) ? (
+        <PublicWebsite page={pathname} />
       ) : (
         <AuthProvider>
           <PortalRoutes pathname={pathname} />

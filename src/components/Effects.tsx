@@ -42,7 +42,12 @@ function Effects({ page }: { page?: string }) {
 
   // Each section glides in as it arrives on screen, and resets once it has left.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
 
     const sections = document.querySelectorAll('main > section:not(.hero), main > footer')
     const enter = new IntersectionObserver(
@@ -77,14 +82,15 @@ function Effects({ page }: { page?: string }) {
       if (event.defaultPrevented || event.button !== 0) return
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
 
-      const link = (event.target as Element).closest('a[href]')
+      const target = event.target instanceof Element ? event.target : null
+      const link = target?.closest('a[href]')
       const href = link?.getAttribute('href') ?? ''
       if (link?.getAttribute('target') === '_blank') return
 
       const id = href.startsWith('#') ? href.slice(1) : href.split('#')[1]
       const onThisPage = href.startsWith('#') && Boolean(document.getElementById(id))
       let to = ''
-      if (href.startsWith('/')) to = href
+      if (href.startsWith('/') && !href.startsWith('//')) to = href
       else if (href.startsWith('#') && !onThisPage && SECTION_PAGE[id]) {
         to = `${SECTION_PAGE[id]}${href}`
       }
@@ -145,18 +151,28 @@ function Effects({ page }: { page?: string }) {
   }, [soundOn, page])
 
   useEffect(() => {
+    const timers: number[] = []
     const handleClick = (event: MouseEvent) => {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
       // event.detail is 0 for keyboard clicks, which have no pointer position.
       if (!calm && event.detail > 0) {
         const id = nextId.current++
-        setRipples((list) => [...list, { id, x: event.clientX, y: event.clientY }])
+        setRipples((list) => [...list.slice(-7), { id, x: event.clientX, y: event.clientY }])
+        const timer = window.setTimeout(() => {
+          setRipples((list) => list.filter((item) => item.id !== id))
+        }, 900)
+        timers.push(timer)
       }
     }
 
     window.addEventListener('click', handleClick)
-    return () => window.removeEventListener('click', handleClick)
+    return () => {
+      window.removeEventListener('click', handleClick)
+      timers.forEach((timer) => window.clearTimeout(timer))
+      void audio.current?.close()
+      audio.current = null
+    }
   }, [])
 
   const toggleSound = () => {

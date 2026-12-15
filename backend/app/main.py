@@ -57,7 +57,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Exception handlers
     register_exception_handlers(app)
 
-    # Middleware stack (outermost executes first)
+    # Middleware stack (add innermost first so CORSMiddleware runs outermost)
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_body_bytes=resolved.max_request_body_bytes,
+    )
+    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(
+        SecurityHeadersMiddleware,
+        api_v1_prefix=resolved.api_v1_prefix,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=resolved.cors_origins_list,
@@ -71,15 +80,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "X-Auth-Transport",
         ],
         expose_headers=["X-Request-ID", "Retry-After"],
-    )
-    app.add_middleware(
-        SecurityHeadersMiddleware,
-        api_v1_prefix=resolved.api_v1_prefix,
-    )
-    app.add_middleware(RequestContextMiddleware)
-    app.add_middleware(
-        BodySizeLimitMiddleware,
-        max_body_bytes=resolved.max_request_body_bytes,
     )
 
     # Routes
