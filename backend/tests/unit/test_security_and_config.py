@@ -64,6 +64,7 @@ def test_jwt_create_and_verify_rejects_tampered_secret() -> None:
     assert claims["type"] == "access"
 
     wrong_settings = Settings(
+        _env_file=None,
         app_env="test",
         database_url="sqlite:///:memory:",
         jwt_secret_key="b-different-test-jwt-secret-key-minimum-32-chars",
@@ -76,6 +77,7 @@ def test_jwt_create_and_verify_rejects_tampered_secret() -> None:
 def test_production_settings_reject_placeholder_secrets_and_wildcard_cors() -> None:
     with pytest.raises(ValueError):
         Settings(
+            _env_file=None,
             app_env="production",
             cors_allowed_origins="*",
             jwt_secret_key="x" * 48,
@@ -85,12 +87,27 @@ def test_production_settings_reject_placeholder_secrets_and_wildcard_cors() -> N
 
     with pytest.raises(ValueError):
         Settings(
+            _env_file=None,
             app_env="production",
             cors_allowed_origins="https://interactup.in",
             jwt_secret_key="CHANGE_ME_BAD_SECRET_1234567890123456",
             ip_hash_pepper="y" * 32,
             database_url="mysql+pymysql://u:p@db.example.com:3306/app",
         )
+
+    prod_settings = Settings(
+        _env_file=None,
+        app_env="production",
+        cors_allowed_origins="https://interactup.in",
+        jwt_secret_key="x" * 48,
+        ip_hash_pepper="y" * 32,
+        database_url="mysql+pymysql://u:p@db.example.com:3306/app",
+        cookie_samesite="none",
+        cookie_domain=" .interactup.in ",
+    )
+    assert prod_settings.enable_openapi_docs is False
+    assert prod_settings.cookie_samesite == "none"
+    assert prod_settings.cookie_domain == ".interactup.in"
 
 
 def test_submission_fingerprint_normalizes_whitespace_and_case() -> None:

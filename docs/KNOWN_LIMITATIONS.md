@@ -1,18 +1,18 @@
 # InteractUp Nexus — Known Limitations & Scope Boundaries
 
-1. **Host MySQL Port 3306 Credentials Not Provisioned in Workspace:**
-   - Local MySQL Server `8.0.46` is installed and listening on `127.0.0.1:3306`, but its existing credentials are private to the host machine and not stored in Git.
-   - Automated MySQL verification during development executed against an isolated temporary MySQL `8.0.46` instance on port `3307` in scratch storage. To run the backend against your primary MySQL `3306` service, execute the SQL setup in `docs/ENVIRONMENT_SETUP.md` and populate `backend/.env`.
+1. **Announcements Backend Endpoints Not Implemented Yet:**
+   - The frontend includes the public Announcements page (`/announcements`, `src/pages/Announcements.tsx`) and Admin publishing panel (`src/components/admin/AdminAnnouncementsPanel.tsx`) calling `/api/v1/announcements` and `/api/v1/admin/announcements`.
+   - The FastAPI backend does not currently define `announcements` models, Alembic migrations, or `/api/v1/announcements` / `/api/v1/admin/announcements` routes; `GET /api/v1/announcements` returns HTTP `404`, which the frontend handles gracefully by showing the empty state on `/announcements` and a status notice in the Admin Announcements panel.
 
 2. **In-Memory Rate Limiter Scope:**
-   - `SlidingWindowRateLimiter` stores sliding-window timestamps in process memory. In multi-worker or multi-container production deployments, rate-limit counters are per-worker rather than globally shared; swap to a Redis-backed limiter before scaling horizontally.
+   - `SlidingWindowRateLimiter` stores sliding-window timestamps in process memory. In multi-worker or multi-container production deployments, rate-limit counters are per-worker rather than globally shared; swap to a Redis-backed limiter before scaling beyond 1 worker.
 
 3. **No Email / Webhook Notification Delivery:**
    - Public inquiry submissions persist durably in MySQL and return a server-generated `reference_code` (`IU-2026-...`), but outbound SMTP confirmation emails or WhatsApp/Slack webhooks are not configured because no mail/messaging credentials exist in the project.
 
-4. **No Public Frontend Admin UI (Intentional Security Boundary):**
-   - Staff inquiry triage (`GET/PATCH /api/v1/admin/inquiries`, `GET /api/v1/admin/audit-logs`) is implemented exclusively on the backend API behind JWT Bearer auth + RBAC. No admin dashboard UI is bundled into the public Vite app.
+4. **Frontend Public Links & Legacy Scroll-Spy Hook:**
+   - Community initiative cards link externally to Google Forms and WhatsApp groups (`target="_blank" rel="noopener noreferrer"`).
+   - `src/hooks/useScrollSpy.ts` remains in the repository from the earlier single-page homepage architecture; multi-page navigation in `src/components/Navbar.tsx` + `src/components/Effects.tsx` now uses `src/lib/router.ts` (`useLocation()` / `navigate()`).
 
-5. **Static External Content & Missing Local Track Photos:**
-   - Community initiative cards link externally to Google Forms and WhatsApp groups, and `public/images/live-projects/*.jpg` images are absent in the original frontend (handled gracefully via `hideBrokenImage` on `onError`).
-   - Features referenced in general architecture guidelines that do not exist in this repository (Speaker Studio, Gallery, Announcements, Governance page, Member Portal) were intentionally not fabricated.
+5. **Vercel API Reverse Proxy Destination Depends on Backend URL:**
+   - `vercel.json` ships ready for Vercel Vite builds, security headers, and SPA direct-route fallbacks (`/admin`, `/team/dashboard`, `/ecosystem`, `/streak`, etc.). Before going live, either add your deployed backend host as `/api/:path*` and `/health` rewrites in `vercel.json` (recommended for same-origin cookies) or configure `VITE_API_BASE_URL` with same-parent subdomains + `COOKIE_DOMAIN`.

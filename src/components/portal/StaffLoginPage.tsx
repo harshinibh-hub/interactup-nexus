@@ -13,6 +13,7 @@ import { ApiClientError } from '../../api/client'
 import type { AuthPortal } from '../../api/auth'
 import { useAuth } from '../../context/useAuth'
 import { navigate } from '../../lib/router'
+import ThemeToggle from '../ThemeToggle'
 import './portal.css'
 
 interface StaffLoginPageProps {
@@ -88,6 +89,10 @@ export default function StaffLoginPage({ portal }: StaffLoginPageProps) {
   return (
     <div className="portal-root">
       <div className="portal-login-page">
+        <div className="portal-login-theme-corner">
+          <ThemeToggle className="portal-theme-toggle" showTitle />
+        </div>
+
         <div className="portal-login-card">
           <div className="portal-brand-row">
             <div className="portal-brand-lockup">

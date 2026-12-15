@@ -37,6 +37,8 @@ export default function StreakArena() {
           className="arena-bar"
           role="progressbar"
           aria-label="Progress to next level"
+          aria-valuemin={0}
+          aria-valuemax={100}
           aria-valuenow={Math.round(progress)}
         >
           <span style={{ width: `${progress}%` }} />

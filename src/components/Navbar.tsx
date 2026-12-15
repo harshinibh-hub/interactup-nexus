@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import {
   ArrowUpRight,
   Briefcase,
@@ -10,13 +9,12 @@ import {
   Layers,
   Megaphone,
   Menu,
-  Moon,
-  Sun,
   UserRound,
   Users,
   X,
 } from 'lucide-react'
 import { navigate, useLocation } from '../lib/router'
+import ThemeToggle from './ThemeToggle'
 import './navbar.css'
 
 const items = [
@@ -37,32 +35,14 @@ const items = [
   { path: '/announcements', label: 'Announcements', Icon: Megaphone },
 ]
 
-function startingTheme() {
-  try {
-    const saved = localStorage.getItem('interactup-theme')
-    if (saved === 'light' || saved === 'dark') return saved
-  } catch {
-    // Storage can be blocked; fall back to the device setting.
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
 function Navbar() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(startingTheme)
   const { pathname: active } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [dropdown, setDropdown] = useState(false)
+  const [hoverDropdown, setHoverDropdown] = useState(false)
+  const [pinnedDropdown, setPinnedDropdown] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0 })
   const links = useRef<Record<string, HTMLElement | null>>({})
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try {
-      localStorage.setItem('interactup-theme', theme)
-    } catch {
-      // The theme still works for this visit.
-    }
-  }, [theme])
+  const dropdown = hoverDropdown || pinnedDropdown
 
   // Slide the highlight under the active item.
   useEffect(() => {
@@ -76,35 +56,20 @@ function Navbar() {
     return () => window.removeEventListener('resize', move)
   }, [active])
 
-  // The new theme grows as a circle out of the button that was clicked.
-  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const next = theme === 'light' ? 'dark' : 'light'
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!document.startViewTransition || calm) {
-      setTheme(next)
-      return
-    }
-
-    const box = event.currentTarget.getBoundingClientRect()
-    const root = document.documentElement
-    root.style.setProperty('--reveal-x', `${box.left + box.width / 2}px`)
-    root.style.setProperty('--reveal-y', `${box.top + box.height / 2}px`)
-
-    document.startViewTransition(() => {
-      root.dataset.theme = next
-      flushSync(() => setTheme(next))
-    })
-  }
-
   const close = () => {
     setMenuOpen(false)
-    setDropdown(false)
+    setHoverDropdown(false)
+    setPinnedDropdown(false)
   }
 
   return (
     <header className="nav-shell">
-      <a href="/" className="brand" aria-label="InteractUp home" onClick={close}>
+      <a
+        href="/"
+        className="brand"
+        aria-label="InteractUp home"
+        onClick={close}
+      >
         <span className="brand-mark">i.</span>
         <span className="brand-name">interact<span className="brand-light">up</span></span>
       </a>
@@ -119,8 +84,12 @@ function Navbar() {
             ref={(node) => {
               links.current[path] = node
             }}
-            onMouseEnter={() => children && setDropdown(true)}
-            onMouseLeave={() => children && setDropdown(false)}
+            onMouseEnter={() => children && setHoverDropdown(true)}
+            onMouseLeave={() => {
+              if (!children) return
+              setHoverDropdown(false)
+              setPinnedDropdown(false)
+            }}
           >
             <a
               href={path}
@@ -139,13 +108,17 @@ function Navbar() {
                   className={`nav-caret ${active === path ? 'active' : ''}`}
                   aria-label={`More in ${label}`}
                   aria-expanded={dropdown}
-                  onClick={() => setDropdown(!dropdown)}
+                  onClick={() => setPinnedDropdown((open) => !open)}
                 >
                   <ChevronDown size={14} />
                 </button>
                 <div className={`nav-dropdown ${dropdown ? 'show' : ''}`}>
                   {children.map((child) => (
-                    <a key={child.href} href={child.href} onClick={close}>
+                    <a
+                      key={child.href}
+                      href={child.href}
+                      onClick={close}
+                    >
                       {child.label}
                     </a>
                   ))}
@@ -157,14 +130,7 @@ function Navbar() {
       </nav>
 
       <div className="nav-actions">
-        <button
-          type="button"
-          className="nav-round"
-          onClick={toggleTheme}
-          aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-        >
-          {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
-        </button>
+        <ThemeToggle className="nav-round" />
 
         <a
           href="#contact"

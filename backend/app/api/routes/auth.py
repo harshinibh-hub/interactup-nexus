@@ -32,8 +32,32 @@ def _is_cookie_transport(request: Request) -> bool:
     return request.headers.get("X-Auth-Transport", "").strip().lower() == "cookie"
 
 
+def _effective_scheme(request: Request, settings: Settings) -> str:
+    if settings.trust_proxy_headers:
+        forwarded_proto = (
+            request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip().lower()
+        )
+        if forwarded_proto in {"http", "https"}:
+            return forwarded_proto
+    return request.url.scheme
+
+
+def _effective_netloc(request: Request, settings: Settings) -> str:
+    if settings.trust_proxy_headers:
+        forwarded_host = (
+            request.headers.get("X-Forwarded-Host", "").split(",")[0].strip()
+        )
+        if forwarded_host:
+            return forwarded_host
+    return request.url.netloc
+
+
 def _cookie_secure(request: Request, settings: Settings) -> bool:
-    return settings.app_env == "production" or request.url.scheme == "https"
+    return (
+        settings.app_env == "production"
+        or settings.cookie_samesite == "none"
+        or _effective_scheme(request, settings) == "https"
+    )
 
 
 def _set_auth_cookies(
@@ -51,8 +75,9 @@ def _set_auth_cookies(
         value=refresh_token,
         max_age=max_age,
         path=f"{settings.api_v1_prefix}/auth",
+        domain=settings.cookie_domain,
         httponly=True,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         secure=secure,
     )
     response.set_cookie(
@@ -60,8 +85,9 @@ def _set_auth_cookies(
         value=csrf_token,
         max_age=max_age,
         path="/",
+        domain=settings.cookie_domain,
         httponly=False,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         secure=secure,
     )
     return csrf_token
@@ -77,15 +103,17 @@ def _clear_auth_cookies(
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
         path=f"{settings.api_v1_prefix}/auth",
+        domain=settings.cookie_domain,
         httponly=True,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         secure=secure,
     )
     response.delete_cookie(
         key=CSRF_COOKIE_NAME,
         path="/",
+        domain=settings.cookie_domain,
         httponly=False,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         secure=secure,
     )
 
@@ -95,7 +123,9 @@ def _verify_cookie_csrf(request: Request, settings: Settings) -> None:
     if origin:
         normalized_origin = origin.rstrip("/")
         allowed = set(settings.cors_origins_list)
-        request_origin = f"{request.url.scheme}://{request.url.netloc}".rstrip("/")
+        scheme = _effective_scheme(request, settings)
+        netloc = _effective_netloc(request, settings)
+        request_origin = f"{scheme}://{netloc}".rstrip("/")
         if normalized_origin != request_origin and normalized_origin not in allowed:
             raise AuthorizationError(
                 "Cross-origin request rejected.",

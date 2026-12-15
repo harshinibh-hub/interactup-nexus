@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { CheckCircle2, Loader2, Save, X } from 'lucide-react'
 import type {
   InquiryDetailDto,
@@ -211,24 +212,88 @@ export default function InquiryDetailDrawer({
   onClose,
   onSave,
 }: InquiryDetailDrawerProps) {
-  if (!inquiry && !loading && !error) return null
+  const isOpen = Boolean(inquiry || loading || error)
+  const headingId = useId()
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
 
-  return (
-    <div className="portal-overlay" role="dialog" aria-modal="true" aria-label="Inquiry Details">
-      <div className="portal-drawer">
-        <div className="portal-panel-header">
-          <div>
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return
+    const root = document.documentElement
+    const body = document.body
+    const scrollbarWidth = window.innerWidth - root.clientWidth
+    const prevRootOverflow = root.style.overflow
+    const prevBodyOverflow = body.style.overflow
+    const prevBodyPaddingRight = body.style.paddingRight
+
+    root.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
+    if (root.clientWidth > 0 && scrollbarWidth > 0 && scrollbarWidth <= 40) {
+      body.style.paddingRight = `${scrollbarWidth}px`
+    }
+
+    return () => {
+      root.style.overflow = prevRootOverflow
+      body.style.overflow = prevBodyOverflow
+      body.style.paddingRight = prevBodyPaddingRight
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return
+    const previousFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+    drawerRef.current?.focus({ preventScroll: true })
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onCloseRef.current()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      if (previousFocused && previousFocused.isConnected) {
+        previousFocused.focus({ preventScroll: true })
+      }
+    }
+  }, [isOpen])
+
+  if (!isOpen) return null
+
+  const dialog = (
+    <div
+      className="portal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={headingId}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose()
+        }
+      }}
+    >
+      <div className="portal-drawer" ref={drawerRef} tabIndex={-1}>
+        <div className="portal-drawer-header">
+          <div className="portal-drawer-title-wrap">
             <span className="portal-mono" style={{ color: 'var(--p-peach)' }}>
               {inquiry ? inquiry.reference_code : 'INQUIRY DETAIL'}
             </span>
-            <h2 className="portal-heading" style={{ fontSize: 24, marginTop: 4 }}>
+            <h2 id={headingId} className="portal-heading portal-drawer-title">
               {inquiry ? inquiry.subject : 'Loading record...'}
             </h2>
           </div>
 
           <button
             type="button"
-            className="portal-btn portal-btn-secondary portal-btn-sm"
+            className="portal-btn portal-btn-secondary portal-btn-sm portal-drawer-close"
             onClick={onClose}
             aria-label="Close inquiry details"
           >
@@ -236,164 +301,171 @@ export default function InquiryDetailDrawer({
           </button>
         </div>
 
-        {loading && (
-          <div className="portal-empty">
-            <Loader2 size={22} className="animate-spin" />
-            <span>Loading full inquiry details...</span>
-          </div>
-        )}
-
-        {error && !loading && (
-          <div className="portal-alert portal-alert-error" role="alert">
-            <span>{error}</span>
-          </div>
-        )}
-
-        {inquiry && !loading && (
-          <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              <span className={getStatusBadgeClass(inquiry.status)}>
-                {inquiry.status.replace('_', ' ')}
-              </span>
-              <span className="portal-badge portal-badge-muted">
-                {inquiry.inquiry_type.replace('_', ' ')}
-              </span>
-              <span className="portal-badge portal-badge-muted">
-                role: {inquiry.audience_role}
-              </span>
-              <span className="portal-badge portal-badge-muted">
-                from #{inquiry.source_section}
-              </span>
+        <div className="portal-drawer-body">
+          {loading && (
+            <div className="portal-empty">
+              <Loader2 size={22} className="animate-spin" />
+              <span>Loading full inquiry details...</span>
             </div>
+          )}
 
-            <div className="portal-detail-grid">
-              <div className="portal-detail-box">
-                <span>SUBMITTER</span>
-                <strong>{inquiry.full_name}</strong>
-              </div>
-              <div className="portal-detail-box">
-                <span>EMAIL</span>
-                <strong>{inquiry.email}</strong>
-              </div>
-              <div className="portal-detail-box">
-                <span>PHONE</span>
-                <strong>{inquiry.phone ?? '—'}</strong>
-              </div>
-              <div className="portal-detail-box">
-                <span>ORGANISATION</span>
-                <strong>{inquiry.organization_name ?? '—'}</strong>
-              </div>
-              <div className="portal-detail-box">
-                <span>CITY</span>
-                <strong>{inquiry.city ?? '—'}</strong>
-              </div>
-              <div className="portal-detail-box">
-                <span>SUBMITTED AT</span>
-                <strong>{formatUtcDate(inquiry.created_at_utc)}</strong>
-              </div>
+          {error && !loading && (
+            <div className="portal-alert portal-alert-error" role="alert">
+              <span>{error}</span>
             </div>
+          )}
 
-            {inquiry.initiative_name && (
-              <div className="portal-detail-box">
-                <span>ECOSYSTEM INITIATIVE</span>
-                <strong>
-                  {inquiry.initiative_name} ({inquiry.initiative_slug})
-                </strong>
+          {inquiry && !loading && (
+            <>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                <span className={getStatusBadgeClass(inquiry.status)}>
+                  {inquiry.status.replace('_', ' ')}
+                </span>
+                <span className="portal-badge portal-badge-muted">
+                  {inquiry.inquiry_type.replace('_', ' ')}
+                </span>
+                <span className="portal-badge portal-badge-muted">
+                  role: {inquiry.audience_role}
+                </span>
+                <span className="portal-badge portal-badge-muted">
+                  from #{inquiry.source_section}
+                </span>
               </div>
-            )}
 
-            {inquiry.immersion_detail && (
-              <div className="portal-detail-box">
-                <span>UNIVERSITY IMMERSION COHORT DETAILS</span>
-                <p>
-                  Institution: <strong>{inquiry.immersion_detail.institution_name}</strong> ·{' '}
-                  {inquiry.immersion_detail.cohort_students} students ·{' '}
-                  {inquiry.immersion_detail.programme_days} days · Indicative Estimate:{' '}
+              <div className="portal-detail-grid">
+                <div className="portal-detail-box">
+                  <span>SUBMITTER</span>
+                  <strong>{inquiry.full_name}</strong>
+                </div>
+                <div className="portal-detail-box">
+                  <span>EMAIL</span>
+                  <strong>{inquiry.email}</strong>
+                </div>
+                <div className="portal-detail-box">
+                  <span>PHONE</span>
+                  <strong>{inquiry.phone ?? '—'}</strong>
+                </div>
+                <div className="portal-detail-box">
+                  <span>ORGANISATION</span>
+                  <strong>{inquiry.organization_name ?? '—'}</strong>
+                </div>
+                <div className="portal-detail-box">
+                  <span>CITY</span>
+                  <strong>{inquiry.city ?? '—'}</strong>
+                </div>
+                <div className="portal-detail-box">
+                  <span>SUBMITTED AT</span>
+                  <strong>{formatUtcDate(inquiry.created_at_utc)}</strong>
+                </div>
+              </div>
+
+              {inquiry.initiative_name && (
+                <div className="portal-detail-box">
+                  <span>ECOSYSTEM INITIATIVE</span>
                   <strong>
-                    ₹{Number(inquiry.immersion_detail.indicative_estimate_inr).toLocaleString('en-IN')}
+                    {inquiry.initiative_name} ({inquiry.initiative_slug})
                   </strong>
-                  {inquiry.immersion_detail.preferred_start_month
-                    ? ` · Preferred: ${inquiry.immersion_detail.preferred_start_month}`
-                    : ''}
-                </p>
-              </div>
-            )}
+                </div>
+              )}
 
-            {inquiry.project_detail && (
+              {inquiry.immersion_detail && (
+                <div className="portal-detail-box">
+                  <span>UNIVERSITY IMMERSION COHORT DETAILS</span>
+                  <p>
+                    Institution: <strong>{inquiry.immersion_detail.institution_name}</strong> ·{' '}
+                    {inquiry.immersion_detail.cohort_students} students ·{' '}
+                    {inquiry.immersion_detail.programme_days} days · Indicative Estimate:{' '}
+                    <strong>
+                      ₹{Number(inquiry.immersion_detail.indicative_estimate_inr).toLocaleString('en-IN')}
+                    </strong>
+                    {inquiry.immersion_detail.preferred_start_month
+                      ? ` · Preferred: ${inquiry.immersion_detail.preferred_start_month}`
+                      : ''}
+                  </p>
+                </div>
+              )}
+
+              {inquiry.project_detail && (
+                <div className="portal-detail-box">
+                  <span>LIVE PROJECT / COLLABORATION DETAILS</span>
+                  <p>
+                    {inquiry.project_detail.track_title
+                      ? `Track: ${inquiry.project_detail.track_title} · `
+                      : ''}
+                    Org Type: {inquiry.project_detail.organization_type}
+                    {inquiry.project_detail.target_locations
+                      ? ` · Locations: ${inquiry.project_detail.target_locations}`
+                      : ''}
+                    {inquiry.project_detail.estimated_timeline
+                      ? ` · Timeline: ${inquiry.project_detail.estimated_timeline}`
+                      : ''}
+                  </p>
+                </div>
+              )}
+
               <div className="portal-detail-box">
-                <span>LIVE PROJECT / COLLABORATION DETAILS</span>
-                <p>
-                  {inquiry.project_detail.track_title
-                    ? `Track: ${inquiry.project_detail.track_title} · `
-                    : ''}
-                  Org Type: {inquiry.project_detail.organization_type}
-                  {inquiry.project_detail.target_locations
-                    ? ` · Locations: ${inquiry.project_detail.target_locations}`
-                    : ''}
-                  {inquiry.project_detail.estimated_timeline
-                    ? ` · Timeline: ${inquiry.project_detail.estimated_timeline}`
-                    : ''}
-                </p>
+                <span>MESSAGE / BRIEF</span>
+                <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.65 }}>{inquiry.message}</p>
               </div>
-            )}
 
-            <div className="portal-detail-box">
-              <span>MESSAGE / BRIEF</span>
-              <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.65 }}>{inquiry.message}</p>
-            </div>
+              <InquiryTriageForm
+                key={inquiry.public_id}
+                mode={mode}
+                inquiry={inquiry}
+                staffList={staffList}
+                onSave={onSave}
+              />
 
-            <InquiryTriageForm
-              key={inquiry.public_id}
-              mode={mode}
-              inquiry={inquiry}
-              staffList={staffList}
-              onSave={onSave}
-            />
-
-            <div>
-              <span
-                className="portal-mono"
-                style={{ color: 'var(--p-text-muted)', display: 'block', marginBottom: 10 }}
-              >
-                STATUS HISTORY ({inquiry.status_history.length})
-              </span>
-              <div className="portal-history-list">
-                {inquiry.status_history.map((item, index) => (
-                  <div className="portal-history-item" key={`${item.created_at_utc}-${index}`}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <strong style={{ fontSize: 12.5 }}>
-                        {item.previous_status
-                          ? `${item.previous_status.replace('_', ' ')} → ${item.new_status.replace('_', ' ')}`
-                          : `Created as ${item.new_status.replace('_', ' ')}`}
-                      </strong>
-                      <span className="portal-mono" style={{ color: 'var(--p-text-dim)' }}>
-                        {formatUtcDate(item.created_at_utc)}
-                      </span>
+              <div>
+                <span
+                  className="portal-mono"
+                  style={{ color: 'var(--p-text-muted)', display: 'block', marginBottom: 10 }}
+                >
+                  STATUS HISTORY ({inquiry.status_history.length})
+                </span>
+                <div className="portal-history-list">
+                  {inquiry.status_history.map((item, index) => (
+                    <div className="portal-history-item" key={`${item.created_at_utc}-${index}`}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <strong style={{ fontSize: 12.5 }}>
+                          {item.previous_status
+                            ? `${item.previous_status.replace('_', ' ')} → ${item.new_status.replace('_', ' ')}`
+                            : `Created as ${item.new_status.replace('_', ' ')}`}
+                        </strong>
+                        <span className="portal-mono" style={{ color: 'var(--p-text-dim)' }}>
+                          {formatUtcDate(item.created_at_utc)}
+                        </span>
+                      </div>
+                      {item.internal_note && (
+                        <p style={{ margin: 0, fontSize: 12.5, color: 'var(--p-text-muted)' }}>
+                          {item.internal_note}
+                        </p>
+                      )}
+                      {item.changed_by_email && (
+                        <span style={{ fontSize: 11, color: 'var(--p-text-dim)' }}>
+                          Updated by {item.changed_by_email}
+                        </span>
+                      )}
                     </div>
-                    {item.internal_note && (
-                      <p style={{ margin: 0, fontSize: 12.5, color: 'var(--p-text-muted)' }}>
-                        {item.internal_note}
-                      </p>
-                    )}
-                    {item.changed_by_email && (
-                      <span style={{ fontSize: 11, color: 'var(--p-text-dim)' }}>
-                        Updated by {item.changed_by_email}
-                      </span>
-                    )}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
+
+  if (typeof document === 'undefined') {
+    return dialog
+  }
+  return createPortal(dialog, document.body)
 }

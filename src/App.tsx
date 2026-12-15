@@ -18,8 +18,10 @@ import AdminDashboard from './components/admin/AdminDashboard'
 import TeamDashboard from './components/team/TeamDashboard'
 import StaffLoginPage from './components/portal/StaffLoginPage'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { useAuth } from './context/useAuth'
 import { navigate, useLocation } from './lib/router'
+import ThemeToggle from './components/ThemeToggle'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -679,6 +681,9 @@ function PortalForbiddenView({ requiredPortal }: { requiredPortal: 'admin' | 'te
   return (
     <div className="portal-root">
       <div className="portal-login-page">
+        <div className="portal-login-theme-corner">
+          <ThemeToggle className="portal-theme-toggle" showTitle />
+        </div>
         <div className="portal-login-card">
           <div className="portal-brand-row">
             <span className="portal-pill-badge">
@@ -770,6 +775,9 @@ function PortalRoutes({ pathname }: { pathname: string }) {
   return (
     <div className="portal-root">
       <div className="portal-login-page">
+        <div className="portal-login-theme-corner">
+          <ThemeToggle className="portal-theme-toggle" showTitle />
+        </div>
         <div className="portal-login-card">
           <span className="portal-mono" style={{ color: 'var(--p-peach)' }}>
             404 NOT FOUND
@@ -794,14 +802,16 @@ function PortalRoutes({ pathname }: { pathname: string }) {
 function App() {
   const { pathname } = useLocation()
 
-  if (PUBLIC_PAGES.includes(pathname)) {
-    return <PublicWebsite page={pathname} />
-  }
-
   return (
-    <AuthProvider>
-      <PortalRoutes pathname={pathname} />
-    </AuthProvider>
+    <ThemeProvider>
+      {PUBLIC_PAGES.includes(pathname) ? (
+        <PublicWebsite page={pathname} />
+      ) : (
+        <AuthProvider>
+          <PortalRoutes pathname={pathname} />
+        </AuthProvider>
+      )}
+    </ThemeProvider>
   )
 }
 

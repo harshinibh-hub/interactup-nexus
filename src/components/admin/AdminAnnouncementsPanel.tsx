@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { createAnnouncement, deleteAnnouncement } from '../../api/announcements'
+import { createAnnouncement, deleteAnnouncement, type Announcement } from '../../api/announcements'
 import { ApiClientError } from '../../api/client'
 import { useAnnouncements } from '../../pages/useAnnouncements'
+import ConfirmDialog from '../portal/ConfirmDialog'
 
 export default function AdminAnnouncementsPanel() {
   const { items, status, reload } = useAnnouncements()
@@ -9,6 +10,7 @@ export default function AdminAnnouncementsPanel() {
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [pendingDelete, setPendingDelete] = useState<Announcement | null>(null)
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true)
@@ -89,20 +91,45 @@ export default function AdminAnnouncementsPanel() {
       </form>
 
       {items.map((item) => (
-        <div key={item.id} className="portal-alert" style={{ justifyContent: 'space-between' }}>
+        <div
+          key={item.id}
+          className="portal-alert portal-alert-info"
+          style={{ justifyContent: 'space-between', alignItems: 'center' }}
+        >
           <strong>{item.title}</strong>
           <button
             type="button"
             className="portal-btn portal-btn-secondary portal-btn-sm"
             disabled={busy}
-            onClick={() => {
-              if (window.confirm(`Delete "${item.title}"?`)) void run(() => deleteAnnouncement(item.id))
-            }}
+            onClick={() => setPendingDelete(item)}
           >
             Delete
           </button>
         </div>
       ))}
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete announcement?"
+        description={
+          pendingDelete
+            ? `Permanently delete "${pendingDelete.title}" from public announcements?`
+            : ''
+        }
+        confirmLabel="Delete announcement"
+        danger
+        loading={busy}
+        onCancel={() => {
+          if (!busy) setPendingDelete(null)
+        }}
+        onConfirm={() => {
+          if (!pendingDelete) return
+          const targetId = pendingDelete.id
+          void run(() => deleteAnnouncement(targetId)).then((ok) => {
+            if (ok) setPendingDelete(null)
+          })
+        }}
+      />
     </div>
   )
 }

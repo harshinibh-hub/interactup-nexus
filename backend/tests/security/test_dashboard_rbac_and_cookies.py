@@ -270,3 +270,48 @@ def test_httponly_cookie_transport_csrf_and_role_demotion_invalidation(
 
     # Stale admin JWT must now be rejected (401)
     assert client.get("/api/v1/admin/overview", headers=stale_headers).status_code == 401
+
+
+def test_proxy_tls_cookie_flags_and_forwarded_origin_csrf(
+    app, client: TestClient, staff_users: dict
+) -> None:
+    app.state.settings.trust_proxy_headers = True
+    proxy_headers = {
+        "X-Auth-Transport": "cookie",
+        "X-Forwarded-Proto": "https",
+        "X-Forwarded-Host": "app.interactup.in",
+    }
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        headers=proxy_headers,
+        json={
+            "email": staff_users["admin"]["email"],
+            "password": staff_users["admin"]["password"],
+            "portal": "admin",
+        },
+    )
+    assert login_resp.status_code == 200
+    set_cookies = login_resp.headers.get_list("set-cookie")
+    assert len(set_cookies) == 2
+    assert all("Secure" in header for header in set_cookies)
+
+    csrf_token = login_resp.json()["csrf_token"]
+    refresh_token = None
+    for header in set_cookies:
+        if header.startswith("interactup_refresh_token="):
+            refresh_token = header.split(";", 1)[0].split("=", 1)[1]
+    assert refresh_token
+
+    # Refresh through proxy with proxied Origin matching X-Forwarded-Proto/Host
+    client.cookies.set("interactup_refresh_token", refresh_token)
+    client.cookies.set("interactup_csrf_token", csrf_token)
+    refresh_resp = client.post(
+        "/api/v1/auth/refresh",
+        headers={
+            **proxy_headers,
+            "Origin": "https://app.interactup.in",
+            "X-CSRF-Token": csrf_token,
+        },
+    )
+    assert refresh_resp.status_code == 200
+    assert refresh_resp.json()["csrf_token"]

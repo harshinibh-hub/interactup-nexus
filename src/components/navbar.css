@@ -160,7 +160,7 @@
 @media (max-width: 1260px) {
   .nav-item > a svg, .nav-shell .brand-name { display: none; }
 }
-@media (max-width: 1040px) {
+@media (max-width: 960px) {
   .nav-shell .brand-name { display: inline; }
   .nav-burger { display: grid; }
   .nav-pill, .nav-caret { display: none; }

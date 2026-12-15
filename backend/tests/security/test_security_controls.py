@@ -162,6 +162,7 @@ def test_mass_assignment_and_oversized_payload_blocked(client: TestClient) -> No
     huge_message = "A" * 20000
     oversized = client.post(
         "/api/v1/inquiries",
+        headers={"Origin": "http://localhost:5173"},
         json={
             "inquiry_type": "general",
             "audience_role": "student",
@@ -174,6 +175,9 @@ def test_mass_assignment_and_oversized_payload_blocked(client: TestClient) -> No
     )
     assert oversized.status_code == 413
     assert oversized.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+    assert oversized.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
+    assert oversized.headers.get("X-Content-Type-Options") == "nosniff"
+    assert oversized.headers.get("X-Request-ID")
 
 
 def test_rate_limit_and_security_headers_enforced(
