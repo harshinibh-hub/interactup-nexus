@@ -1,34 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { PAGE_SECTIONS } from '../lib/pages'
+import { PROGRAMMATIC_SCROLL_EVENT, replaceHashSilently } from '../lib/router'
 
 export interface ScrollSectionConfig {
   id: string
   navId: string
 }
 
-export const LANDING_SECTIONS: ScrollSectionConfig[] = [
-  { id: 'home', navId: 'home' },
-  { id: 'about', navId: 'home' },
-  { id: 'ecosystem', navId: 'ecosystem' },
-  { id: 'pathway-compass', navId: 'ecosystem' },
-  { id: 'immersion', navId: 'immersion' },
-  { id: 'brands', navId: 'immersion' },
-  { id: 'projects', navId: 'projects' },
-  { id: 'community', navId: 'community' },
-  { id: 'contact', navId: 'community' },
-]
-
-const SECTION_TO_NAV = new Map(LANDING_SECTIONS.map((s) => [s.id, s.navId]))
-const SECTION_ORDER = new Map(LANDING_SECTIONS.map((s, idx) => [s.id, idx]))
-
-function mapSectionToNav(sectionId: string): string {
-  return SECTION_TO_NAV.get(sectionId) ?? 'home'
-}
-
-function getInitialNavId(): string {
-  if (typeof window === 'undefined') return 'home'
-  const hashId = window.location.hash.replace(/^#/, '')
-  return hashId ? mapSectionToNav(hashId) : 'home'
-}
+export const LANDING_SECTIONS: ScrollSectionConfig[] = PAGE_SECTIONS['/']
 
 function prefersReducedMotion(): boolean {
   return (
@@ -38,32 +17,53 @@ function prefersReducedMotion(): boolean {
   )
 }
 
-function replaceUrlHash(sectionId: string): void {
-  const nextHash = `#${sectionId}`
-  if (window.location.hash === nextHash) return
-  const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`
-  window.history.replaceState(window.history.state, '', nextUrl)
+export function scrollToSectionElement(
+  sectionId: string,
+  behavior: ScrollBehavior,
+): void {
+  if (typeof window === 'undefined') return
+  if (!sectionId || sectionId === 'home') {
+    window.scrollTo({ top: 0, behavior })
+    return
+  }
+  const target = document.getElementById(sectionId)
+  if (target) {
+    target.scrollIntoView({ behavior, block: 'start' })
+  } else {
+    window.scrollTo({ top: 0, behavior })
+  }
 }
 
-export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS): {
+export function useScrollSpy(
+  page = '/',
+  customSections?: ScrollSectionConfig[],
+): {
   activeNavId: string
   activeSectionId: string
   notifyProgrammaticNavigation: (sectionId: string) => void
 } {
-  const [activeSectionId, setActiveSectionId] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'home'
+  const sections = customSections ?? PAGE_SECTIONS[page] ?? LANDING_SECTIONS
+  const firstSectionId = sections[0]?.id ?? 'home'
+
+  const getStartingId = () => {
+    if (typeof window === 'undefined') return firstSectionId
     const hashId = window.location.hash.replace(/^#/, '')
-    return hashId && SECTION_TO_NAV.has(hashId) ? hashId : 'home'
-  })
-  const [activeNavId, setActiveNavId] = useState<string>(getInitialNavId)
+    return hashId && sections.some((s) => s.id === hashId) ? hashId : firstSectionId
+  }
+
+  const [spyState, setSpyState] = useState<{ page: string; sectionId: string }>(() => ({
+    page,
+    sectionId: getStartingId(),
+  }))
+  const activeSectionId = spyState.page === page ? spyState.sectionId : getStartingId()
+
+  const sectionToNav = new Map(sections.map((s) => [s.id, s.navId]))
+  const sectionOrder = new Map(sections.map((s, idx) => [s.id, idx]))
 
   const lockUntilRef = useRef<number>(0)
   const debounceTimerRef = useRef<number | null>(null)
   const activeSectionRef = useRef<string>(activeSectionId)
-
-  useEffect(() => {
-    activeSectionRef.current = activeSectionId
-  }, [activeSectionId])
+  const userScrolledRef = useRef<boolean>(false)
 
   const lockProgrammaticScroll = (durationMs = 850) => {
     lockUntilRef.current = Date.now() + durationMs
@@ -74,14 +74,12 @@ export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS)
   }
 
   const applyActiveSection = (sectionId: string, syncUrl: boolean) => {
-    const navId = mapSectionToNav(sectionId)
     if (activeSectionRef.current !== sectionId) {
       activeSectionRef.current = sectionId
-      setActiveSectionId(sectionId)
+      setSpyState({ page, sectionId })
     }
-    setActiveNavId(navId)
     if (syncUrl) {
-      replaceUrlHash(sectionId)
+      replaceHashSilently(sectionId)
     }
   }
 
@@ -94,6 +92,14 @@ export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS)
   useEffect(() => {
     if (typeof window === 'undefined') return
 
+    activeSectionRef.current = getStartingId()
+    userScrolledRef.current = window.scrollY > 24
+
+    // Home page consistently exposes #home in the URL when at the top without a hash.
+    if (page === '/' && !window.location.hash && !window.location.search.includes('role=')) {
+      replaceHashSilently('home')
+    }
+
     const elements = sections
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null)
@@ -103,8 +109,8 @@ export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS)
     const visibleEntries = new Map<string, IntersectionObserverEntry>()
 
     const chooseActiveSection = (): string | null => {
-      if (window.scrollY <= 24 && document.getElementById('home')) {
-        return 'home'
+      if (window.scrollY <= 24) {
+        return firstSectionId
       }
 
       const doc = document.documentElement
@@ -130,22 +136,23 @@ export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS)
       if (intersecting.length > 0) {
         intersecting.sort((a, b) => {
           const heightDiff = b.intersectionRect.height - a.intersectionRect.height
-          if (Math.abs(heightDiff) > 40) return heightDiff
+          if (Math.abs(heightDiff) > 48) return heightDiff
 
           const aDist = Math.abs(a.boundingClientRect.top - 88)
           const bDist = Math.abs(b.boundingClientRect.top - 88)
-          if (Math.abs(aDist - bDist) > 16) return aDist - bDist
+          if (Math.abs(aDist - bDist) > 20) return aDist - bDist
 
           return (
-            (SECTION_ORDER.get(a.target.id) ?? 0) -
-            (SECTION_ORDER.get(b.target.id) ?? 0)
+            (sectionOrder.get(a.target.id) ?? 0) -
+            (sectionOrder.get(b.target.id) ?? 0)
           )
         })
         return intersecting[0].target.id
       }
 
-      // Fallback when scrolling between spaced sections: choose last section above marker.
-      const marker = 120
+      // When scrolling across non-id strips (like NumbersStrip below Hero),
+      // pick the latest section whose top is above the navbar marker.
+      const marker = 128
       let fallback: string | null = null
       for (const el of elements) {
         if (el.getBoundingClientRect().top <= marker) {
@@ -168,77 +175,54 @@ export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS)
         if (Date.now() < lockUntilRef.current) return
         const settled = chooseActiveSection()
         if (settled && settled !== activeSectionRef.current) {
-          applyActiveSection(settled, true)
+          const shouldSyncHash = page === '/' || userScrolledRef.current || Boolean(window.location.hash)
+          applyActiveSection(settled, shouldSyncHash)
         }
-      }, 90)
+      }, 110)
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          visibleEntries.set(entry.target.id, entry)
-        }
-        scheduleSync()
-      },
-      {
-        root: null,
-        rootMargin: '-88px 0px -35% 0px',
-        threshold: [0, 0.1, 0.25, 0.5, 0.75],
-      },
-    )
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                visibleEntries.set(entry.target.id, entry)
+              }
+              if (userScrolledRef.current || page === '/') {
+                scheduleSync()
+              }
+            },
+            {
+              root: null,
+              rootMargin: '-88px 0px -35% 0px',
+              threshold: [0, 0.1, 0.25, 0.5, 0.75],
+            },
+          )
+        : null
 
-    elements.forEach((el) => observer.observe(el))
+    elements.forEach((el) => observer?.observe(el))
 
-    const scrollToSectionId = (sectionId: string, behavior: ScrollBehavior) => {
-      if (!sectionId || sectionId === 'home') {
-        lockProgrammaticScroll(behavior === 'instant' ? 150 : 850)
-        applyActiveSection('home', false)
-        if (sectionId === 'home') {
-          document.getElementById('home')?.scrollIntoView({ behavior, block: 'start' })
-        } else {
-          window.scrollTo({ top: 0, behavior })
-        }
-        return
+    const handleProgrammaticScroll = (event: Event) => {
+      const targetId = (event as CustomEvent<{ sectionId?: string }>).detail?.sectionId
+      if (targetId && sections.some((s) => s.id === targetId)) {
+        lockProgrammaticScroll(prefersReducedMotion() ? 150 : 850)
+        applyActiveSection(targetId, false)
+      } else {
+        lockProgrammaticScroll(prefersReducedMotion() ? 150 : 850)
       }
-      const target = document.getElementById(sectionId)
-      if (!target) return
-      lockProgrammaticScroll(behavior === 'instant' ? 150 : 850)
-      applyActiveSection(sectionId, false)
-      target.scrollIntoView({ behavior, block: 'start' })
-    }
-
-    // Direct URL hash support on initial load
-    const initialHash = window.location.hash.replace(/^#/, '')
-    if (initialHash && document.getElementById(initialHash)) {
-      const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
-      requestAnimationFrame(() => scrollToSectionId(initialHash, behavior))
-    }
-
-    // Intercept anchor clicks in capture phase so programmatic scroll lock precedes Effects.tsx
-    const handleAnchorClick = (event: MouseEvent) => {
-      const anchor = (event.target as Element | null)?.closest('a[href^="#"]')
-      const href = anchor?.getAttribute('href')
-      if (!href || href.length <= 1) return
-      const targetId = href.slice(1)
-      if (!document.getElementById(targetId)) return
-      lockProgrammaticScroll()
-      applyActiveSection(targetId, false)
-    }
-
-    const handleHashNavigation = () => {
-      const targetId = window.location.hash.replace(/^#/, '')
-      const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
-      scrollToSectionId(targetId || 'home', behavior)
     }
 
     const handleManualInteraction = () => {
-      // Release programmatic lock early if the user actively scrolls manually.
+      userScrolledRef.current = true
       if (Date.now() < lockUntilRef.current) {
         lockUntilRef.current = 0
       }
     }
 
     const handleScrollBoundary = () => {
+      if (window.scrollY > 24) {
+        userScrolledRef.current = true
+      }
       if (Date.now() < lockUntilRef.current) return
       if (
         window.scrollY <= 24 ||
@@ -250,31 +234,43 @@ export function useScrollSpy(sections: ScrollSectionConfig[] = LANDING_SECTIONS)
 
     const handleScrollEnd = () => {
       lockUntilRef.current = 0
-      scheduleSync()
+      if (userScrolledRef.current || page === '/') {
+        scheduleSync()
+      }
     }
 
-    document.addEventListener('click', handleAnchorClick, { capture: true })
-    window.addEventListener('popstate', handleHashNavigation)
-    window.addEventListener('hashchange', handleHashNavigation)
+    const handleKeyManualScroll = (event: KeyboardEvent) => {
+      if (
+        ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(
+          event.key,
+        )
+      ) {
+        handleManualInteraction()
+      }
+    }
+
+    window.addEventListener(PROGRAMMATIC_SCROLL_EVENT, handleProgrammaticScroll)
     window.addEventListener('wheel', handleManualInteraction, { passive: true })
     window.addEventListener('touchstart', handleManualInteraction, { passive: true })
+    window.addEventListener('keydown', handleKeyManualScroll, { passive: true })
     window.addEventListener('scroll', handleScrollBoundary, { passive: true })
     window.addEventListener('scrollend', handleScrollEnd, { passive: true })
 
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       if (debounceTimerRef.current !== null) {
         window.clearTimeout(debounceTimerRef.current)
       }
-      document.removeEventListener('click', handleAnchorClick, { capture: true })
-      window.removeEventListener('popstate', handleHashNavigation)
-      window.removeEventListener('hashchange', handleHashNavigation)
+      window.removeEventListener(PROGRAMMATIC_SCROLL_EVENT, handleProgrammaticScroll)
       window.removeEventListener('wheel', handleManualInteraction)
       window.removeEventListener('touchstart', handleManualInteraction)
+      window.removeEventListener('keydown', handleKeyManualScroll)
       window.removeEventListener('scroll', handleScrollBoundary)
       window.removeEventListener('scrollend', handleScrollEnd)
     }
-  }, [sections])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page])
 
+  const activeNavId = sectionToNav.get(activeSectionId) ?? page
   return { activeNavId, activeSectionId, notifyProgrammaticNavigation }
 }

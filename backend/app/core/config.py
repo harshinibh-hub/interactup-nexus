@@ -28,7 +28,7 @@ class Settings(BaseSettings):
 
     # Database settings
     database_url: str = Field(
-        default="mysql+pymysql://interactup_dev:CHANGE_ME_DEV_PASSWORD@127.0.0.1:3306/interactup_nexus?charset=utf8mb4"
+        default="mysql+pymysql://interactup_dev:admin0709@127.0.0.1:3306/interactup_nexus?charset=utf8mb4"
     )
     test_database_url: str | None = None
     db_pool_size: int = Field(default=10, ge=1, le=100)
@@ -38,14 +38,14 @@ class Settings(BaseSettings):
 
     # Authentication & security settings
     jwt_secret_key: str = Field(
-        default="CHANGE_ME_DEV_ONLY_REPLACE_WITH_64_BYTE_HEX_SECRET_BEFORE_RUNNING"
+        default="863da9eb0995f090cb884faa6bf07d8f5c29a7a841a08b8a241e35abf5fb77b461273ace8d45218243ba7a7ec662a8cfbd19adecb0fd544e32b83616aa10fe24"
     )
     jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_issuer: str = "interactup-nexus"
     jwt_audience: str = "interactup-nexus-api"
     access_token_expire_minutes: int = Field(default=15, ge=5, le=120)
     refresh_token_expire_days: int = Field(default=7, ge=1, le=30)
-    ip_hash_pepper: str = Field(default="CHANGE_ME_DEV_ONLY_IP_HASH_PEPPER_REPLACE_ME")
+    ip_hash_pepper: str = Field(default="ea5969dc6b5c7a664af9990b67938c8e286a21d2426d6875ccca9f4e7f3c05af")
 
     # CORS & cookie deployment behavior
     cors_allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -67,6 +67,13 @@ class Settings(BaseSettings):
 
     # OpenAPI visibility
     enable_openapi_docs: bool = True
+
+    # Gemini AI runtime settings (backend-only; never expose to frontend)
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_timeout_seconds: float = Field(default=60.0, ge=5.0, le=120.0)
+    rate_limit_ai_max: int = Field(default=20, ge=1, le=1000)
+    rate_limit_ai_window_seconds: int = Field(default=300, ge=10, le=86400)
 
     # Canonical Immersion estimator pricing constant (matching frontend estimator)
     immersion_rate_per_student_day_inr: int = 500
@@ -100,6 +107,10 @@ class Settings(BaseSettings):
             cleaned_domain = self.cookie_domain.strip()
             self.cookie_domain = cleaned_domain or None
 
+        if self.gemini_api_key is not None:
+            cleaned_key = self.gemini_api_key.strip()
+            self.gemini_api_key = cleaned_key or None
+
         if self.app_env == "production":
             if self.debug:
                 raise ValueError("DEBUG must be false in production.")
@@ -115,6 +126,16 @@ class Settings(BaseSettings):
                 self.enable_openapi_docs = False
 
         return self
+
+    @property
+    def has_valid_gemini_key(self) -> bool:
+        """Return True when a non-placeholder Gemini API key is configured."""
+        if not self.gemini_api_key:
+            return False
+        upper = self.gemini_api_key.upper()
+        if "CHANGE_ME" in upper or upper in {"YOUR_KEY_HERE", "YOUR_GEMINI_API_KEY"}:
+            return False
+        return True
 
 
 @lru_cache(maxsize=1)

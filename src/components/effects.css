@@ -1,7 +1,7 @@
 /* ─── LAYOUT FIXES ─── */
 main { padding-top: 80px; }
 @media (max-width: 650px) { main { padding-top: 72px; } }
-section[id] { scroll-margin-top: 80px; }
+section[id] { scroll-margin-top: 88px; }
 
 .hero { min-height: calc(100svh - 80px); padding-top: 40px; padding-bottom: 50px; }
 .hero h1 { font-size: clamp(56px, min(7vw, 12vh), 105px); letter-spacing: -2px; line-height: 1.02; }

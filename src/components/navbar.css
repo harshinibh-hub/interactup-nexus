@@ -153,14 +153,26 @@
   .nav-cta { display: none; }
 }
 
-/* Room for the two new pages (layout only, same colours). */
-.nav-shell { width: min(1240px, calc(100% - 24px)); }
-.nav-links { gap: 4px; }
+/* Room for the public pages (layout only, same colours). */
+.nav-shell { width: min(1380px, calc(100% - 24px)); }
+.nav-shell .brand, .nav-actions { flex-shrink: 0; }
+.nav-links { gap: 4px; min-width: 0; }
 .nav-item > a { padding-inline: 10px; }
-@media (max-width: 1260px) {
+.nav-cta.active {
+  background: #fffaf4;
+  color: #a8391a;
+  box-shadow: 0 0 0 2px rgba(255, 212, 209, 0.7);
+}
+@media (max-width: 1400px) {
   .nav-item > a svg, .nav-shell .brand-name { display: none; }
 }
-@media (max-width: 960px) {
+@media (min-width: 1021px) and (max-width: 1120px) {
+  .nav-shell { gap: 8px; }
+  .nav-links { gap: 2px; }
+  .nav-item > a { padding: 10px 6px; font-size: 11px; }
+  .nav-caret { padding: 8px 6px 8px 0; margin-left: -4px; }
+}
+@media (max-width: 1020px) {
   .nav-shell .brand-name { display: inline; }
   .nav-burger { display: grid; }
   .nav-pill, .nav-caret { display: none; }

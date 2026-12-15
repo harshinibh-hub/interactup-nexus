@@ -7,6 +7,31 @@ export interface RouterLocation {
 }
 
 const NAVIGATE_EVENT = 'interactup:navigate'
+export const PROGRAMMATIC_SCROLL_EVENT = 'interactup:programmatic-scroll'
+
+let handledScrollNonce = 0
+let consumedScrollNonce = 0
+
+export function notifyScrollSpyProgrammatic(sectionId: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent(PROGRAMMATIC_SCROLL_EVENT, { detail: { sectionId } }),
+    )
+  }
+}
+
+export function markProgrammaticScrollHandled(sectionId: string): void {
+  handledScrollNonce += 1
+  notifyScrollSpyProgrammatic(sectionId)
+}
+
+export function consumeHandledScroll(): boolean {
+  if (consumedScrollNonce !== handledScrollNonce) {
+    consumedScrollNonce = handledScrollNonce
+    return true
+  }
+  return false
+}
 
 export function normalizePathname(pathname: string): string {
   if (!pathname || pathname === '/index.html') return '/'
@@ -21,11 +46,21 @@ function getLocationKey(): string {
 
 function subscribeLocation(callback: () => void): () => void {
   window.addEventListener('popstate', callback)
+  window.addEventListener('hashchange', callback)
   window.addEventListener(NAVIGATE_EVENT, callback)
   return () => {
     window.removeEventListener('popstate', callback)
+    window.removeEventListener('hashchange', callback)
     window.removeEventListener(NAVIGATE_EVENT, callback)
   }
+}
+
+export function replaceHashSilently(sectionId: string): void {
+  if (typeof window === 'undefined') return
+  const nextHash = sectionId.startsWith('#') ? sectionId : `#${sectionId}`
+  if (window.location.hash === nextHash) return
+  const nextUrl = `${normalizePathname(window.location.pathname)}${window.location.search}${nextHash}`
+  window.history.replaceState(window.history.state, '', nextUrl)
 }
 
 export function getLocationSnapshot(): RouterLocation {

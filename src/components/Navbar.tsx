@@ -9,6 +9,7 @@ import {
   Layers,
   Megaphone,
   Menu,
+  Mic,
   UserRound,
   Users,
   X,
@@ -18,9 +19,10 @@ import ThemeToggle from './ThemeToggle'
 import './navbar.css'
 
 const items = [
-  { path: '/', label: 'Home', Icon: Home },
+  { path: '/', href: '/#home', label: 'Home', Icon: Home },
   {
     path: '/ecosystem',
+    href: '/ecosystem',
     label: 'Ecosystem',
     Icon: Layers,
     children: [
@@ -28,14 +30,15 @@ const items = [
       { href: '/ecosystem#pathway-compass', label: 'Pathway Compass' },
     ],
   },
-  { path: '/immersion', label: 'Immersion', Icon: GraduationCap },
-  { path: '/projects', label: 'Live Projects', Icon: Briefcase },
-  { path: '/community', label: 'Community', Icon: Users },
-  { path: '/streak', label: 'Streak Arena', Icon: Flame },
-  { path: '/announcements', label: 'Announcements', Icon: Megaphone },
+  { path: '/immersion', href: '/immersion', label: 'Immersion', Icon: GraduationCap },
+  { path: '/projects', href: '/projects', label: 'Live Projects', Icon: Briefcase },
+  { path: '/community', href: '/community', label: 'Community', Icon: Users },
+  { path: '/booth', href: '/booth', label: 'Speaker Booth', Icon: Mic },
+  { path: '/streak', href: '/streak', label: 'Streak Arena', Icon: Flame },
+  { path: '/announcements', href: '/announcements', label: 'Announcements', Icon: Megaphone },
 ]
 
-function Navbar() {
+function Navbar({ activeSectionId }: { activeSectionId?: string }) {
   const { pathname: active } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoverDropdown, setHoverDropdown] = useState(false)
@@ -43,6 +46,7 @@ function Navbar() {
   const [pill, setPill] = useState({ left: 0, width: 0 })
   const links = useRef<Record<string, HTMLElement | null>>({})
   const dropdown = hoverDropdown || pinnedDropdown
+  const isContactActive = activeSectionId === 'contact'
 
   // Slide the highlight under the active item.
   useEffect(() => {
@@ -65,7 +69,7 @@ function Navbar() {
   return (
     <header className="nav-shell">
       <a
-        href="/"
+        href="/#home"
         className="brand"
         aria-label="InteractUp home"
         onClick={close}
@@ -77,7 +81,7 @@ function Navbar() {
       <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
         <span className="nav-pill" style={{ left: pill.left, width: pill.width }} />
 
-        {items.map(({ path, label, Icon, children }) => (
+        {items.map(({ path, href, label, Icon, children }) => (
           <div
             key={path}
             className="nav-item"
@@ -92,7 +96,7 @@ function Navbar() {
             }}
           >
             <a
-              href={path}
+              href={href}
               className={active === path ? 'active' : ''}
               aria-current={active === path ? 'page' : undefined}
               onClick={close}
@@ -134,7 +138,7 @@ function Navbar() {
 
         <a
           href="#contact"
-          className="nav-cta"
+          className={`nav-cta ${isContactActive ? 'active' : ''}`}
           onClick={close}
         >
           Let's connect <ArrowUpRight size={15} />
