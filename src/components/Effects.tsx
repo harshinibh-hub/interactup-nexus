@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
+import { flushSync } from 'react-dom'
+import { SECTION_PAGE } from '../lib/pages'
+import { navigate } from '../lib/router'
 import './effects.css'
 
 type Ripple = { id: number; x: number; y: number }
@@ -31,7 +34,7 @@ function playWhoosh(ctx: AudioContext) {
 }
 
 // Section transitions, the transition sound, and water ripples on click.
-function Effects() {
+function Effects({ page }: { page?: string }) {
   const [ripples, setRipples] = useState<Ripple[]>([])
   const [soundOn, setSoundOn] = useState(false)
   const audio = useRef<AudioContext | null>(null)
@@ -66,24 +69,42 @@ function Effects() {
       leave.disconnect()
       sections.forEach((section) => section.classList.remove('reveal', 'seen'))
     }
-  }, [])
+  }, [page])
 
-  // Menu links and buttons cross-fade to their section instead of scrolling past everything.
+  // Links fade across to their page or section instead of jumping.
   useEffect(() => {
     const goTo = (event: MouseEvent) => {
-      const link = (event.target as Element).closest('a[href^="#"]')
-      const hash = link?.getAttribute('href')
-      const target = hash ? document.getElementById(hash.slice(1)) : null
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!hash || !target || calm || !document.startViewTransition) return
+      if (event.defaultPrevented || event.button !== 0) return
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+
+      const link = (event.target as Element).closest('a[href]')
+      const href = link?.getAttribute('href') ?? ''
+      if (link?.getAttribute('target') === '_blank') return
+
+      const id = href.startsWith('#') ? href.slice(1) : href.split('#')[1]
+      const onThisPage = href.startsWith('#') && Boolean(document.getElementById(id))
+      let to = ''
+      if (href.startsWith('/')) to = href
+      else if (href.startsWith('#') && !onThisPage && SECTION_PAGE[id]) {
+        to = `${SECTION_PAGE[id]}${href}`
+      }
+      if (!to && !onThisPage) return
 
       event.preventDefault()
+      const change = () => {
+        if (to) flushSync(() => navigate(to, { scrollTop: false }))
+        else history.pushState(null, '', href)
+        const section = id ? document.getElementById(id) : null
+        if (section) section.scrollIntoView({ behavior: 'instant' })
+        else window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      if (!document.startViewTransition || calm) return change()
+
       const root = document.documentElement
       root.classList.add('page-change')
-      const transition = document.startViewTransition(() => {
-        history.pushState(null, '', hash)
-        target.scrollIntoView({ behavior: 'instant' })
-      })
+      const transition = document.startViewTransition(change)
       void transition.finished.finally(() => root.classList.remove('page-change'))
     }
 
@@ -111,9 +132,17 @@ function Effects() {
       }
     }
 
+    const onPageChange = () => {
+      if (audio.current) playWhoosh(audio.current)
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [soundOn])
+    window.addEventListener('interactup:navigate', onPageChange)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('interactup:navigate', onPageChange)
+    }
+  }, [soundOn, page])
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {

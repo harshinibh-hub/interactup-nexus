@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   ArrowUpRight,
   Briefcase,
   ChevronDown,
+  Flame,
   GraduationCap,
   Home,
   Layers,
+  Megaphone,
   Menu,
+  Moon,
+  Sun,
   UserRound,
   Users,
   X,
@@ -19,25 +24,47 @@ import './navbar.css'
 const items = [
   { id: 'home', label: 'Home', Icon: Home },
   {
-    id: 'ecosystem',
+    id: '/ecosystem',
     label: 'Ecosystem',
     Icon: Layers,
     children: [
-      { href: '#ecosystem', label: 'Explore initiatives' },
-      { href: '#pathway-compass', label: 'Pathway Compass' },
+      { href: '/ecosystem#ecosystem', label: 'Explore initiatives' },
+      { href: '/ecosystem#pathway-compass', label: 'Pathway Compass' },
     ],
   },
   { id: 'immersion', label: 'Immersion', Icon: GraduationCap },
   { id: 'projects', label: 'Live Projects', Icon: Briefcase },
   { id: 'community', label: 'Community', Icon: Users },
+  { id: '/streak', label: 'Streak Arena', Icon: Flame },
+  { id: '/announcements', label: 'Announcements', Icon: Megaphone },
 ]
+
+function startingTheme() {
+  try {
+    const saved = localStorage.getItem('interactup-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // Storage can be blocked; fall back to the device setting.
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
 
 function Navbar() {
   const { activeNavId: active, notifyProgrammaticNavigation } = useScrollSpy()
+  const [theme, setTheme] = useState<'light' | 'dark'>(startingTheme)
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdown, setDropdown] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0 })
   const links = useRef<Record<string, HTMLElement | null>>({})
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('interactup-theme', theme)
+    } catch {
+      // The theme still works for this visit.
+    }
+  }, [theme])
 
   // Slide the highlight under the active item.
   useEffect(() => {
@@ -50,11 +77,31 @@ function Navbar() {
     window.addEventListener('resize', move)
     return () => window.removeEventListener('resize', move)
   }, [active])
-
   const handleSectionSelect = (sectionId: string) => {
     notifyProgrammaticNavigation(sectionId)
     setMenuOpen(false)
     setDropdown(false)
+  }
+
+  // The new theme grows as a circle out of the button that was clicked.
+  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const next = theme === 'light' ? 'dark' : 'light'
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!document.startViewTransition || calm) {
+      setTheme(next)
+      return
+    }
+
+    const box = event.currentTarget.getBoundingClientRect()
+    const root = document.documentElement
+    root.style.setProperty('--reveal-x', `${box.left + box.width / 2}px`)
+    root.style.setProperty('--reveal-y', `${box.top + box.height / 2}px`)
+
+    document.startViewTransition(() => {
+      root.dataset.theme = next
+      flushSync(() => setTheme(next))
+    })
   }
 
   const close = () => {
@@ -126,6 +173,14 @@ function Navbar() {
 
       <div className="nav-actions">
         <ThemeToggle className="nav-round" />
+        <button
+          type="button"
+          className="nav-round"
+          onClick={toggleTheme}
+          aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+        >
+          {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+        </button>
 
         <a
           href="#contact"

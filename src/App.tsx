@@ -6,9 +6,14 @@ import InquirySection from './components/InquirySection'
 import { dispatchInquiryPrefill } from './api/inquiries'
 import { useEffect, useRef } from 'react'
 import Effects from './components/Effects'
+import Assistant from './components/Assistant'
 import Navbar from './components/Navbar'
 import Background from './components/Background'
 import NumbersStrip from './components/NumbersStrip'
+import StreakArena from './pages/StreakArena'
+import Announcements from './pages/Announcements'
+import ExploreCards from './pages/ExploreCards'
+import { PUBLIC_PAGES, SECTION_PAGE } from './lib/pages'
 import AdminDashboard from './components/admin/AdminDashboard'
 import TeamDashboard from './components/team/TeamDashboard'
 import StaffLoginPage from './components/portal/StaffLoginPage'
@@ -62,11 +67,28 @@ function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
   event.currentTarget.style.visibility = 'hidden'
 }
 
-function PublicWebsite() {
+function PublicWebsite({ page }: { page: string }) {
+  useEffect(() => {
+    // Older links such as "/#projects" or "/?role=..." go to their new page.
+    const { pathname, search, hash } = window.location
+    if (pathname === '/') {
+      const target = search.includes('role=') ? '/ecosystem' : SECTION_PAGE[hash.slice(1)]
+      if (target && target !== '/') {
+        navigate(`${target}${search}${hash}`, { replace: true })
+        return
+      }
+    }
+    const section = hash ? document.getElementById(hash.slice(1)) : null
+    if (section) section.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [page])
+
   return (
     <main>
       <CursorOrb />
-      <Effects />
+      <Effects page={page} />
+      <Assistant page={page} />
+      <div className="scroll-progress" aria-hidden="true" />
       <Background />
 
       <div className="ambient ambient-one" />
@@ -75,22 +97,33 @@ function PublicWebsite() {
 
       <Navbar />
 
-      <Hero />
+      {page === '/' && (
+        <>
+          <Hero />
 
-      <NumbersStrip />
+          <NumbersStrip />
 
-      <section className="intro-strip" id="about">
-        <span className="strip-label">THE BIGGER PICTURE</span>
-        <p>
-          Not just a network. A place to discover what becomes possible
-          when different perspectives meet.
-        </p>
-        <ArrowDown className="strip-arrow" size={20} />
-      </section>
+          <section className="intro-strip" id="about">
+            <span className="strip-label">THE BIGGER PICTURE</span>
+            <p>
+              Not just a network. A place to discover what becomes possible
+              when different perspectives meet.
+            </p>
+            <ArrowDown className="strip-arrow" size={20} />
+          </section>
 
-      <EcosystemConstellation />
-      <PathwayCompass />
+          <ExploreCards />
+        </>
+      )}
 
+      {page === '/ecosystem' && (
+        <>
+          <EcosystemConstellation />
+          <PathwayCompass />
+        </>
+      )}
+
+      {page === '/immersion' && (
       <section className="destination-section muted-section" id="immersion">
         <span className="section-kicker">EXPERIENCE</span>
         <h2>University Immersion.</h2>
@@ -101,60 +134,10 @@ function PublicWebsite() {
 
         <ImmersionEstimator />
       </section>
+      )}
 
-      <section className="destination-section brand-section" id="brands">
-        <div className="collab-decoration" aria-hidden="true">
-          <span className="collab-bubble bubble-one" />
-          <span className="collab-bubble bubble-two" />
-          <span className="collab-bubble bubble-three" />
-          <span className="collab-orbit">IDEAS × PEOPLE × IMPACT</span>
-        </div>
-
-        <div className="collab-content">
-          <span className="section-kicker">COLLABORATE</span>
-
-          <h2>
-            Make your brand
-            <br />
-            part of the <span>conversation.</span>
-          </h2>
-
-          <p>
-            Connect with young audiences, explore institutional
-            collaborations and create experiences that bring
-            ideas and people together.
-          </p>
-
-          <div className="collab-tags">
-            <span>Brand experiences</span>
-            <span>Institutional connections</span>
-            <span>Creative collaborations</span>
-          </div>
-
-          <a
-            href="#contact"
-            className="primary-button"
-            onClick={() =>
-              dispatchInquiryPrefill({
-                inquiryType: 'brand_collaboration',
-                audienceRole: 'brand',
-                sourceSection: 'brands',
-                subject: 'Brand or institutional collaboration enquiry',
-              })
-            }
-          >
-            Let's discuss a collaboration
-            <ArrowUpRight size={17} />
-          </a>
-        </div>
-
-        <div className="collab-side-note">
-          <span>GOOD IDEAS</span>
-          <span>GROW TOGETHER.</span>
-        </div>
-      </section>
-
-
+      {page === '/projects' && (
+        <>
       <section className="destination-section live-projects-section" id="projects">
         <div className="live-projects-intro">
           <span className="section-kicker">LIVE PROJECTS / PAN-INDIA</span>
@@ -488,6 +471,62 @@ function PublicWebsite() {
         </div>
 
       </section>
+
+      <section className="destination-section brand-section" id="brands">
+        <div className="collab-decoration" aria-hidden="true">
+          <span className="collab-bubble bubble-one" />
+          <span className="collab-bubble bubble-two" />
+          <span className="collab-bubble bubble-three" />
+          <span className="collab-orbit">IDEAS × PEOPLE × IMPACT</span>
+        </div>
+
+        <div className="collab-content">
+          <span className="section-kicker">COLLABORATE</span>
+
+          <h2>
+            Make your brand
+            <br />
+            part of the <span>conversation.</span>
+          </h2>
+
+          <p>
+            Connect with young audiences, explore institutional
+            collaborations and create experiences that bring
+            ideas and people together.
+          </p>
+
+          <div className="collab-tags">
+            <span>Brand experiences</span>
+            <span>Institutional connections</span>
+            <span>Creative collaborations</span>
+          </div>
+
+          <a
+            href="#contact"
+            className="primary-button"
+            onClick={() =>
+              dispatchInquiryPrefill({
+                inquiryType: 'brand_collaboration',
+                audienceRole: 'brand',
+                sourceSection: 'brands',
+                subject: 'Brand or institutional collaboration enquiry',
+              })
+            }
+          >
+            Let's discuss a collaboration
+            <ArrowUpRight size={17} />
+          </a>
+        </div>
+
+        <div className="collab-side-note">
+          <span>GOOD IDEAS</span>
+          <span>GROW TOGETHER.</span>
+        </div>
+      </section>
+        </>
+      )}
+
+      {page === '/community' && (
       <section className="destination-section community-section" id="community">
         <div className="community-intro">
           <span className="section-kicker">BELONG / COMMUNITY</span>
@@ -561,7 +600,10 @@ function PublicWebsite() {
           </article>
         </div>
       </section>
+      )}
 
+      {page === '/streak' && <StreakArena />}
+      {page === '/announcements' && <Announcements />}
 
       <InquirySection />
 
@@ -759,6 +801,10 @@ function PortalRoutes({ pathname }: { pathname: string }) {
 
 function App() {
   const { pathname } = useLocation()
+
+  if (PUBLIC_PAGES.includes(pathname)) {
+    return <PublicWebsite page={pathname} />
+  }
 
   return (
     <ThemeProvider>
