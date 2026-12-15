@@ -54,6 +54,28 @@ function Background() {
       const scroll = window.scrollY
       bg.clearRect(0, 0, width, height)
 
+      // A 3D floor grid that rolls towards you, faster as you scroll.
+      const horizon = height * 0.62
+      const travel = (t * 0.25 + scroll * 0.004) % 1
+      bg.strokeStyle = '#e37c78'
+      bg.lineWidth = 1
+      for (let i = 0; i < 12; i++) {
+        const near = ((i + travel) / 12) ** 2.4
+        const y = horizon + near * (height - horizon)
+        bg.globalAlpha = 0.03 + near * 0.22
+        bg.beginPath()
+        bg.moveTo(0, y)
+        bg.lineTo(width, y)
+        bg.stroke()
+      }
+      for (let i = -9; i <= 9; i++) {
+        bg.globalAlpha = 0.1
+        bg.beginPath()
+        bg.moveTo(width / 2 + i * 22 - mouseX * 60, horizon)
+        bg.lineTo(width / 2 + i * width * 0.16 - mouseX * 160, height)
+        bg.stroke()
+      }
+
       // Depth field: nearer dots are bigger and move more.
       for (const star of stars) {
         const depth = 0.3 + star.z
@@ -73,13 +95,17 @@ function Background() {
       ]
       bg.strokeStyle = '#e37c78'
       bg.lineWidth = 1.2
-      for (const shape of shapes) {
+      for (const [index, shape] of shapes.entries()) {
+        // Each shape floats closer and further away, and drifts as you scroll.
+        const depth = 1 + Math.sin(t * 0.5 + index * 2 + scroll * 0.002) * 0.35
+        const driftX = Math.sin(t * 0.3 + index * 3) * 50 - mouseX * 40 * (index + 1)
+        const driftY = Math.cos(t * 0.4 + index) * 35 - mouseY * 30 * (index + 1)
         const spun = corners.map((p) =>
           rotate(p, t * shape.speed + mouseX * 0.5, t * shape.speed * 0.7 + scroll * 0.002 + mouseY * 0.5),
         )
         const flat = spun.map(([x, y, z]) => {
-          const scale = (shape.size * 5) / (5 + z)
-          return [width * shape.x + x * scale * 0.6, height * shape.y + y * scale * 0.6, z]
+          const scale = (shape.size * depth * 5) / (5 + z)
+          return [width * shape.x + driftX + x * scale * 0.6, height * shape.y + driftY + y * scale * 0.6, z]
         })
         for (const [i, j] of edges) {
           bg.globalAlpha = 0.4 - (flat[i][2] + flat[j][2]) * 0.08

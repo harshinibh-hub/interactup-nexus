@@ -4,9 +4,11 @@ import {
   ArrowUpRight,
   Briefcase,
   ChevronDown,
+  Flame,
   GraduationCap,
   Home,
   Layers,
+  Megaphone,
   Menu,
   Moon,
   Sun,
@@ -14,24 +16,25 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { useScrollSpy } from '../hooks/useScrollSpy'
-import { navigate } from '../lib/router'
+import { navigate, useLocation } from '../lib/router'
 import './navbar.css'
 
 const items = [
-  { id: 'home', label: 'Home', Icon: Home },
+  { path: '/', label: 'Home', Icon: Home },
   {
-    id: 'ecosystem',
+    path: '/ecosystem',
     label: 'Ecosystem',
     Icon: Layers,
     children: [
-      { href: '#ecosystem', label: 'Explore initiatives' },
-      { href: '#pathway-compass', label: 'Pathway Compass' },
+      { href: '/ecosystem#ecosystem', label: 'Explore initiatives' },
+      { href: '/ecosystem#pathway-compass', label: 'Pathway Compass' },
     ],
   },
-  { id: 'immersion', label: 'Immersion', Icon: GraduationCap },
-  { id: 'projects', label: 'Live Projects', Icon: Briefcase },
-  { id: 'community', label: 'Community', Icon: Users },
+  { path: '/immersion', label: 'Immersion', Icon: GraduationCap },
+  { path: '/projects', label: 'Live Projects', Icon: Briefcase },
+  { path: '/community', label: 'Community', Icon: Users },
+  { path: '/streak', label: 'Streak Arena', Icon: Flame },
+  { path: '/announcements', label: 'Announcements', Icon: Megaphone },
 ]
 
 function startingTheme() {
@@ -46,7 +49,7 @@ function startingTheme() {
 
 function Navbar() {
   const [theme, setTheme] = useState<'light' | 'dark'>(startingTheme)
-  const { activeNavId: active, notifyProgrammaticNavigation } = useScrollSpy()
+  const { pathname: active } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdown, setDropdown] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0 })
@@ -65,7 +68,7 @@ function Navbar() {
   useEffect(() => {
     const move = () => {
       const node = links.current[active]
-      if (node) setPill({ left: node.offsetLeft, width: node.offsetWidth })
+      setPill(node ? { left: node.offsetLeft, width: node.offsetWidth } : { left: 0, width: 0 })
     }
     move()
     void document.fonts?.ready?.then(move)
@@ -94,12 +97,6 @@ function Navbar() {
     })
   }
 
-  const handleSectionSelect = (sectionId: string) => {
-    notifyProgrammaticNavigation(sectionId)
-    setMenuOpen(false)
-    setDropdown(false)
-  }
-
   const close = () => {
     setMenuOpen(false)
     setDropdown(false)
@@ -107,11 +104,7 @@ function Navbar() {
 
   return (
     <header className="nav-shell">
-      <a
-        href="#home"
-        className="brand"
-        onClick={() => handleSectionSelect('home')}
-      >
+      <a href="/" className="brand" aria-label="InteractUp home" onClick={close}>
         <span className="brand-mark">i.</span>
         <span className="brand-name">interact<span className="brand-light">up</span></span>
       </a>
@@ -119,21 +112,21 @@ function Navbar() {
       <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
         <span className="nav-pill" style={{ left: pill.left, width: pill.width }} />
 
-        {items.map(({ id, label, Icon, children }) => (
+        {items.map(({ path, label, Icon, children }) => (
           <div
-            key={id}
+            key={path}
             className="nav-item"
             ref={(node) => {
-              links.current[id] = node
+              links.current[path] = node
             }}
             onMouseEnter={() => children && setDropdown(true)}
             onMouseLeave={() => children && setDropdown(false)}
           >
             <a
-              href={`#${id}`}
-              className={active === id ? 'active' : ''}
-              aria-current={active === id ? 'location' : undefined}
-              onClick={() => handleSectionSelect(id)}
+              href={path}
+              className={active === path ? 'active' : ''}
+              aria-current={active === path ? 'page' : undefined}
+              onClick={close}
             >
               <Icon size={15} />
               {label}
@@ -143,7 +136,7 @@ function Navbar() {
               <>
                 <button
                   type="button"
-                  className={`nav-caret ${active === id ? 'active' : ''}`}
+                  className={`nav-caret ${active === path ? 'active' : ''}`}
                   aria-label={`More in ${label}`}
                   aria-expanded={dropdown}
                   onClick={() => setDropdown(!dropdown)}
@@ -152,11 +145,7 @@ function Navbar() {
                 </button>
                 <div className={`nav-dropdown ${dropdown ? 'show' : ''}`}>
                   {children.map((child) => (
-                    <a
-                      key={child.href}
-                      href={child.href}
-                      onClick={() => handleSectionSelect(child.href.slice(1))}
-                    >
+                    <a key={child.href} href={child.href} onClick={close}>
                       {child.label}
                     </a>
                   ))}
@@ -180,7 +169,7 @@ function Navbar() {
         <a
           href="#contact"
           className="nav-cta"
-          onClick={() => handleSectionSelect('contact')}
+          onClick={close}
         >
           Let's connect <ArrowUpRight size={15} />
         </a>

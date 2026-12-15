@@ -1,0 +1,47 @@
+.assistant { position: fixed; right: 18px; top: 96px; z-index: 1200; width: 52px; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.assistant-bot {
+  position: relative;
+  display: grid; place-items: center;
+  width: 52px; height: 52px;
+  border: 0; border-radius: 46% 46% 42% 42%;
+  background: radial-gradient(circle at 30% 25%, #ff9a76, #e04f26 55%, #a8391a);
+  box-shadow: 0 12px 24px rgba(224, 79, 38, 0.35);
+  cursor: pointer;
+  animation: bot-hover 2.6s ease-in-out infinite alternate;
+}
+.assistant-face { display: flex; gap: 7px; align-items: center; justify-content: center; width: 36px; height: 22px; border-radius: 12px; background: #22211f; }
+.assistant-face i { width: 6px; height: 9px; border-radius: 4px; background: #ffd4d1; animation: bot-blink 4s infinite; }
+.assistant-antenna { position: absolute; top: -9px; width: 2px; height: 10px; background: #a8391a; }
+.assistant-antenna::after { content: ''; position: absolute; top: -5px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #e37c78; }
+.assistant-bubble {
+  position: absolute; right: 62px; top: 4px; width: max-content; max-width: 210px; margin: 0;
+  padding: 10px 14px; border-radius: 16px 16px 4px 16px;
+  background: #22211f; color: #f7f5f0; font-size: 12px; line-height: 1.5;
+  animation: bubble-in 0.35s ease both;
+}
+.assistant-close { position: absolute; right: -6px; top: -12px; display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 50%; background: #22211f; color: #fff; cursor: pointer; opacity: 0.7; }
+@keyframes bot-hover { to { translate: 0 -8px; } }
+@keyframes bot-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
+@keyframes bubble-in { from { opacity: 0; translate: 10px 0; } }
+@media (max-width: 650px) {
+  .assistant { right: 8px; scale: 0.8; }
+  .assistant-bubble { max-width: 160px; }
+}
+
+/* Scroll progress line */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { position: fixed; top: 0; left: 0; z-index: 1600; width: 100%; height: 3px; background: #e04f26; transform-origin: left; animation: progress linear both; animation-timeline: scroll(root); }
+}
+@keyframes progress { from { scale: 0 1; } to { scale: 1 1; } }
+
+/* Cards swing up in 3D as they scroll into view */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .explore-card, .certificate, .arena-card, .announcement, .empty-state {
+      animation: swing-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes swing-in { from { opacity: 0; transform: perspective(900px) rotateX(35deg) translateY(60px); } }

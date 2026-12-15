@@ -4,6 +4,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  Megaphone,
   ShieldAlert,
   Users,
 } from 'lucide-react'
@@ -31,6 +32,7 @@ import { formatUtcDate, getStatusBadgeClass } from '../portal/portalFormatters'
 import PortalShell, { type PortalNavItem } from '../portal/PortalShell'
 import { AdminInitiativesPanel, AdminTracksPanel } from './AdminCatalogPanels'
 import { AdminAuditLogsPanel, AdminStaffPanel } from './AdminStaffAndAuditPanels'
+import AdminAnnouncementsPanel from './AdminAnnouncementsPanel'
 
 type AdminTab =
   | 'overview'
@@ -39,6 +41,7 @@ type AdminTab =
   | 'tracks'
   | 'audit'
   | 'staff'
+  | 'announcements'
 
 const ADMIN_NAV: PortalNavItem[] = [
   { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
@@ -47,6 +50,7 @@ const ADMIN_NAV: PortalNavItem[] = [
   { id: 'tracks', label: 'Live Projects', Icon: Briefcase },
   { id: 'audit', label: 'Security & Audit', Icon: ShieldAlert },
   { id: 'staff', label: 'Staff Accounts', Icon: Users },
+  { id: 'announcements', label: 'Announcements', Icon: Megaphone },
 ]
 
 const TAB_TITLES: Record<AdminTab, string> = {
@@ -56,6 +60,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   tracks: 'Live Projects Management',
   audit: 'Security & Audit Logs',
   staff: 'Staff Management',
+  announcements: 'Announcements',
 }
 
 export default function AdminDashboard() {
@@ -655,6 +660,8 @@ export default function AdminDashboard() {
       )}
 
       {activeTab === 'audit' && <AdminAuditLogsPanel />}
+
+      {activeTab === 'announcements' && <AdminAnnouncementsPanel />}
 
       {activeTab === 'staff' && (
         <AdminStaffPanel

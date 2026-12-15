@@ -152,3 +152,35 @@
 @media (max-width: 480px) {
   .nav-cta { display: none; }
 }
+
+/* Room for the two new pages (layout only, same colours). */
+.nav-shell { width: min(1240px, calc(100% - 24px)); }
+.nav-links { gap: 4px; }
+.nav-item > a { padding-inline: 10px; }
+@media (max-width: 1260px) {
+  .nav-item > a svg, .nav-shell .brand-name { display: none; }
+}
+@media (max-width: 1040px) {
+  .nav-shell .brand-name { display: inline; }
+  .nav-burger { display: grid; }
+  .nav-pill, .nav-caret { display: none; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    max-height: calc(100svh - 100px);
+    overflow-y: auto;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 24px;
+    background: #2b221f;
+  }
+  .nav-links.open { display: flex; }
+  .nav-item { flex-direction: column; align-items: stretch; border-radius: 18px; }
+  .nav-item > a svg { display: block; }
+  .nav-item > a.active { background: #fffaf4; border-radius: 18px; }
+  .nav-dropdown { position: static; opacity: 1; visibility: visible; translate: 0 0; background: none; padding: 4px 24px 8px; }
+}
+@media (max-width: 480px) { .nav-shell .brand-name { display: none; } }
