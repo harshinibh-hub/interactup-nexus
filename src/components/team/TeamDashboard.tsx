@@ -522,7 +522,7 @@ export default function TeamDashboard() {
 
           <div style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <ShieldCheck size={16} color="#e58c70" />
+              <ShieldCheck size={16} color="var(--p-peach)" />
               <span className="portal-mono" style={{ color: 'var(--p-peach)' }}>
                 TEAM PORTAL PERMISSIONS
               </span>

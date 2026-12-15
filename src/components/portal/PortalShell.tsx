@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { LogOut, Menu, RefreshCw, X, type LucideIcon } from 'lucide-react'
 import type { StaffUser } from '../../api/auth'
+import ThemeToggle from '../ThemeToggle'
 import './portal.css'
 
 export interface PortalNavItem {
@@ -133,6 +134,8 @@ export default function PortalShell({
             </div>
 
             <div className="portal-topbar-actions">
+              <ThemeToggle className="portal-theme-toggle" showTitle />
+
               {onRefresh && (
                 <button
                   type="button"

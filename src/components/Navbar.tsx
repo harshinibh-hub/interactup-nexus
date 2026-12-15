@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import {
   ArrowUpRight,
   Briefcase,
@@ -8,14 +7,13 @@ import {
   Home,
   Layers,
   Menu,
-  Moon,
-  Sun,
   UserRound,
   Users,
   X,
 } from 'lucide-react'
 import { useScrollSpy } from '../hooks/useScrollSpy'
 import { navigate } from '../lib/router'
+import ThemeToggle from './ThemeToggle'
 import './navbar.css'
 
 const items = [
@@ -34,32 +32,12 @@ const items = [
   { id: 'community', label: 'Community', Icon: Users },
 ]
 
-function startingTheme() {
-  try {
-    const saved = localStorage.getItem('interactup-theme')
-    if (saved === 'light' || saved === 'dark') return saved
-  } catch {
-    // Storage can be blocked; fall back to the device setting.
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
 function Navbar() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(startingTheme)
   const { activeNavId: active, notifyProgrammaticNavigation } = useScrollSpy()
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdown, setDropdown] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0 })
   const links = useRef<Record<string, HTMLElement | null>>({})
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try {
-      localStorage.setItem('interactup-theme', theme)
-    } catch {
-      // The theme still works for this visit.
-    }
-  }, [theme])
 
   // Slide the highlight under the active item.
   useEffect(() => {
@@ -72,27 +50,6 @@ function Navbar() {
     window.addEventListener('resize', move)
     return () => window.removeEventListener('resize', move)
   }, [active])
-
-  // The new theme grows as a circle out of the button that was clicked.
-  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const next = theme === 'light' ? 'dark' : 'light'
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!document.startViewTransition || calm) {
-      setTheme(next)
-      return
-    }
-
-    const box = event.currentTarget.getBoundingClientRect()
-    const root = document.documentElement
-    root.style.setProperty('--reveal-x', `${box.left + box.width / 2}px`)
-    root.style.setProperty('--reveal-y', `${box.top + box.height / 2}px`)
-
-    document.startViewTransition(() => {
-      root.dataset.theme = next
-      flushSync(() => setTheme(next))
-    })
-  }
 
   const handleSectionSelect = (sectionId: string) => {
     notifyProgrammaticNavigation(sectionId)
@@ -168,14 +125,7 @@ function Navbar() {
       </nav>
 
       <div className="nav-actions">
-        <button
-          type="button"
-          className="nav-round"
-          onClick={toggleTheme}
-          aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-        >
-          {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
-        </button>
+        <ThemeToggle className="nav-round" />
 
         <a
           href="#contact"

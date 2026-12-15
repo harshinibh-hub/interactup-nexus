@@ -33,7 +33,7 @@ export default function ConfirmDialog({
       <div className="portal-modal" style={{ maxWidth: 440 }}>
         <div className="portal-panel-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AlertTriangle size={20} color={danger ? '#f5a6a0' : '#e58c70'} />
+            <AlertTriangle size={20} color={danger ? 'var(--p-danger-text)' : 'var(--p-peach)'} />
             <h3 id="confirm-dialog-title" className="portal-heading" style={{ fontSize: 22 }}>
               {title}
             </h3>
