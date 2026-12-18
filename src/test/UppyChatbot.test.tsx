@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -158,5 +158,81 @@ describe('Uppy AI Chatbot', () => {
     expect(await screen.findByText(/i cannot open internal portals/i)).toBeInTheDocument()
     expect(window.location.pathname).toBe('/')
     expect(screen.queryByRole('button', { name: /go to admin/i })).not.toBeInTheDocument()
+    // Retrying must not duplicate the user prompt bubble
+    expect(screen.getAllByText('Hello')).toHaveLength(1)
+  })
+
+  it('handles temporary 503 unavailability, preserves history on retry, and prevents stale errors after clearing chat', async () => {
+    let rejectInFlight!: (reason?: unknown) => void
+    const pendingPromise = new Promise<Response>((_resolve, reject) => {
+      rejectInFlight = reject
+    })
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 'AI_PROVIDER_UNAVAILABLE',
+              message: 'The AI service is temporarily unavailable. Please try again in a moment.',
+            },
+          }),
+          { status: 503, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            answer: 'InteractUp connects students, colleges, brands, and founders across 14 initiatives.',
+            navigation: null,
+            suggested_followups: ['Explore initiatives'],
+            grounding_note: 'verified_website_info',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockImplementationOnce((_input, init) => {
+        init?.signal?.addEventListener('abort', () => {
+          rejectInFlight(new DOMException('Aborted', 'AbortError'))
+        })
+        return pendingPromise
+      })
+
+    const user = userEvent.setup()
+    render(
+      <ThemeProvider>
+        <Assistant page="/ecosystem" activeSectionId="ecosystem" />
+      </ThemeProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /open uppy ai assistant/i }))
+    const input = screen.getByLabelText(/ask uppy a question/i)
+    await user.type(input, 'What is InteractUp?{enter}')
+
+    expect(
+      await screen.findByText(/the ai service is temporarily unavailable/i),
+    ).toBeInTheDocument()
+
+    // Retry succeeds cleanly without duplicating the prompt
+    await user.click(screen.getByRole('button', { name: /retry/i }))
+    expect(
+      await screen.findByText(/connects students, colleges, brands, and founders/i),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('What is InteractUp?')).toHaveLength(1)
+
+    // Send another message and clear conversation while it is still in flight
+    await user.type(input, 'Second question{enter}')
+    expect(screen.getByText(/uppy is thinking/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /clear conversation/i }))
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText(/second question/i)).not.toBeInTheDocument()
+    expect(fetchSpy).toHaveBeenCalledTimes(3)
   })
 })

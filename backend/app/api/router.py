@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.routes import (
     admin_inquiries,
     admin_management,
+    announcements,
     assistant,
     auth,
     ecosystem,
@@ -17,6 +18,7 @@ from app.api.routes import (
 api_v1_router = APIRouter()
 api_v1_router.include_router(health.router)
 api_v1_router.include_router(ecosystem.router)
+api_v1_router.include_router(announcements.router)
 api_v1_router.include_router(inquiries.router)
 api_v1_router.include_router(assistant.router)
 api_v1_router.include_router(speaker_booth.router)

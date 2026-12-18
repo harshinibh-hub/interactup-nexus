@@ -61,6 +61,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_body_bytes=resolved.max_request_body_bytes,
+        path_limits={
+            f"{resolved.api_v1_prefix}/speaker-booth/transcribe": resolved.speaker_booth_max_audio_bytes + 65_536,
+        },
     )
     app.add_middleware(RequestContextMiddleware)
     app.add_middleware(

@@ -102,6 +102,8 @@ export default function Assistant({
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const sendingRef = useRef(false)
+  const isMountedRef = useRef(true)
   const nextMsgId = useRef(1)
 
   const [observedSection, setObservedSection] = useState<{ page: string; id: string }>({
@@ -116,6 +118,7 @@ export default function Assistant({
   const [sending, setSending] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null)
+  const [lastFailedMessageId, setLastFailedMessageId] = useState<string | null>(null)
 
   const tipSectionId =
     (observedSection.page === page && observedSection.id) ||
@@ -201,7 +204,12 @@ export default function Assistant({
   }, [messages, sending, chatOpen])
 
   useEffect(() => {
-    return () => abortRef.current?.abort()
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      abortRef.current?.abort()
+      abortRef.current = null
+    }
   }, [])
 
   const currentContextPath = useMemo(() => {
@@ -209,33 +217,45 @@ export default function Assistant({
   }, [page, activeSectionId])
 
   const submitPrompt = useCallback(
-    async (rawText: string) => {
+    async (rawText: string, options?: { reuseLastFailed?: boolean }) => {
       const trimmed = rawText.trim()
-      if (!trimmed || sending) return
+      if (!trimmed || sending || sendingRef.current) return
 
+      sendingRef.current = true
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
 
-      const userMsg: ChatMessage = {
-        id: `user-${nextMsgId.current++}`,
-        role: 'user',
-        content: trimmed,
-      }
+      const reusingFailedTurn = Boolean(options?.reuseLastFailed && lastFailedMessageId)
+      const activeUserMsgId = reusingFailedTurn
+        ? lastFailedMessageId!
+        : `user-${nextMsgId.current++}`
 
-      // Send bounded conversation history (excluding welcome placeholder)
+      // Send bounded conversation history (excluding welcome placeholder and retried failed turn)
       const historyTurns = messages
-        .filter((m) => m.id !== INITIAL_WELCOME_MESSAGE.id)
+        .filter(
+          (m) =>
+            m.id !== INITIAL_WELCOME_MESSAGE.id &&
+            (!reusingFailedTurn || m.id !== activeUserMsgId),
+        )
         .slice(-10)
         .map((m) => ({
           role: m.role,
           content: m.content.slice(0, 2000),
         }))
 
-      setMessages((prev) => [...prev, userMsg])
-      setDraft('')
+      if (!reusingFailedTurn) {
+        const userMsg: ChatMessage = {
+          id: activeUserMsgId,
+          role: 'user',
+          content: trimmed,
+        }
+        setMessages((prev) => [...prev, userMsg])
+        setDraft('')
+      }
       setErrorMsg(null)
       setLastFailedPrompt(null)
+      setLastFailedMessageId(null)
       setSending(true)
 
       try {
@@ -247,6 +267,13 @@ export default function Assistant({
           },
           controller.signal,
         )
+        if (
+          !isMountedRef.current ||
+          controller.signal.aborted ||
+          abortRef.current !== controller
+        ) {
+          return
+        }
 
         let verifiedNav: UppyNavigationPayload | null = null
         if (reply.navigation) {
@@ -271,17 +298,28 @@ export default function Assistant({
         }
         setMessages((prev) => [...prev, assistantMsg])
       } catch (err) {
+        if (
+          !isMountedRef.current ||
+          controller.signal.aborted ||
+          abortRef.current !== controller
+        ) {
+          return
+        }
         setLastFailedPrompt(trimmed)
+        setLastFailedMessageId(activeUserMsgId)
         setErrorMsg(
           err instanceof ApiClientError
             ? err.message
             : 'Unable to reach Uppy right now. Please try again.',
         )
       } finally {
-        setSending(false)
+        if (isMountedRef.current && abortRef.current === controller) {
+          sendingRef.current = false
+          setSending(false)
+        }
       }
     },
-    [messages, sending, currentContextPath],
+    [messages, sending, currentContextPath, lastFailedMessageId],
   )
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -293,9 +331,12 @@ export default function Assistant({
 
   const handleClearConversation = () => {
     abortRef.current?.abort()
+    abortRef.current = null
+    sendingRef.current = false
     setSending(false)
     setErrorMsg(null)
     setLastFailedPrompt(null)
+    setLastFailedMessageId(null)
     setMessages([INITIAL_WELCOME_MESSAGE])
     inputRef.current?.focus()
   }
@@ -449,7 +490,8 @@ export default function Assistant({
                     <button
                       type="button"
                       className="uppy-retry-link"
-                      onClick={() => void submitPrompt(lastFailedPrompt)}
+                      disabled={sending}
+                      onClick={() => void submitPrompt(lastFailedPrompt, { reuseLastFailed: true })}
                     >
                       Retry
                     </button>

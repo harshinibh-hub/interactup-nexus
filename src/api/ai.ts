@@ -1,7 +1,7 @@
 import { apiRequest } from './client'
 import type { VerifiedDestination } from '../lib/pages'
 
-const AI_TIMEOUT_MS = 28000
+const AI_TIMEOUT_MS = 35000
 
 export interface UppyHistoryTurnPayload {
   role: 'user' | 'assistant'
