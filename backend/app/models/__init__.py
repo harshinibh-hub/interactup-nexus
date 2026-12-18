@@ -1,5 +1,6 @@
 """ORM models for InteractUp Nexus."""
 
+from app.models.announcement import Announcement
 from app.models.audit import AuditOutcome, InquiryStatusHistory, SecurityAuditLog
 from app.models.ecosystem import AudienceTag, EcosystemInitiative, InitiativeAudience, LiveProjectTrack
 from app.models.inquiry import (
@@ -14,6 +15,7 @@ from app.models.inquiry import (
 from app.models.user import RefreshToken, User, UserRole
 
 __all__ = [
+    "Announcement",
     "AudienceRole",
     "AudienceTag",
     "AuditOutcome",

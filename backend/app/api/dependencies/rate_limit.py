@@ -70,3 +70,16 @@ def limit_public_ai_requests(
         max_requests=settings.rate_limit_ai_max,
         window_seconds=settings.rate_limit_ai_window_seconds,
     )
+
+
+def limit_speaker_booth_transcriptions(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> None:
+    _enforce_rate_limit(
+        request=request,
+        settings=settings,
+        scope="speaker_booth_transcription",
+        max_requests=settings.rate_limit_transcription_max,
+        window_seconds=settings.rate_limit_transcription_window_seconds,
+    )

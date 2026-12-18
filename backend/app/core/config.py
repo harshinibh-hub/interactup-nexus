@@ -70,10 +70,26 @@ class Settings(BaseSettings):
 
     # Gemini AI runtime settings (backend-only; never expose to frontend)
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-3.8-flash"
-    gemini_timeout_seconds: float = Field(default=60.0, ge=5.0, le=120.0)
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_model: str | None = "gemini-3.1-flash-lite"
+    gemini_max_retries: int = Field(default=3, ge=0, le=5)
+    gemini_connect_timeout_seconds: float = Field(default=5.0, ge=1.0, le=30.0)
+    gemini_response_timeout_seconds: float = Field(default=12.0, ge=3.0, le=60.0)
+    gemini_timeout_seconds: float = Field(default=25.0, ge=5.0, le=120.0)
     rate_limit_ai_max: int = Field(default=20, ge=1, le=1000)
     rate_limit_ai_window_seconds: int = Field(default=300, ge=10, le=86400)
+
+    # Local Speaker Booth audio transcription (Faster-Whisper on CPU)
+    speaker_booth_whisper_model: str = "base.en"
+    speaker_booth_whisper_device: Literal["cpu"] = "cpu"
+    speaker_booth_whisper_compute_type: Literal["int8", "float32", "int8_float32"] = "int8"
+    speaker_booth_whisper_cpu_threads: int = Field(default=4, ge=0, le=32)
+    speaker_booth_whisper_beam_size: int = Field(default=5, ge=1, le=10)
+    speaker_booth_whisper_vad_filter: bool = True
+    speaker_booth_whisper_local_files_only: bool = False
+    speaker_booth_max_audio_bytes: int = Field(default=10_485_760, ge=1024, le=52_428_800)
+    rate_limit_transcription_max: int = Field(default=30, ge=1, le=1000)
+    rate_limit_transcription_window_seconds: int = Field(default=300, ge=10, le=86400)
 
     # Canonical Immersion estimator pricing constant (matching frontend estimator)
     immersion_rate_per_student_day_inr: int = 500
@@ -111,6 +127,11 @@ class Settings(BaseSettings):
             cleaned_key = self.gemini_api_key.strip()
             self.gemini_api_key = cleaned_key or None
 
+        self.gemini_model = self.gemini_model.strip() or "gemini-3.5-flash-lite"
+        if self.gemini_fallback_model is not None:
+            cleaned_fallback = self.gemini_fallback_model.strip()
+            self.gemini_fallback_model = cleaned_fallback or None
+
         if self.app_env == "production":
             if self.debug:
                 raise ValueError("DEBUG must be false in production.")
@@ -133,7 +154,11 @@ class Settings(BaseSettings):
         if not self.gemini_api_key:
             return False
         upper = self.gemini_api_key.upper()
-        if "CHANGE_ME" in upper or upper in {"YOUR_KEY_HERE", "YOUR_GEMINI_API_KEY"}:
+        if (
+            "CHANGE_ME" in upper
+            or upper.startswith("YOUR_")
+            or upper in {"YOUR_KEY_HERE", "YOUR_GEMINI_API_KEY", "YOUR_NEW_GEMINI_API_KEY"}
+        ):
             return False
         return True
 

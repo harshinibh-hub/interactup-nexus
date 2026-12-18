@@ -58,6 +58,14 @@ export type TranscriptCompleteness =
   | 'empty'
   | 'unavailable'
 
+export type TranscriptionPhaseStatus =
+  | 'idle'
+  | 'transcribing'
+  | 'completed'
+  | 'no-speech'
+  | 'failed'
+  | 'unavailable'
+
 export interface CalculatedMetrics {
   durationSeconds: number
   wordCount: number | null
@@ -82,18 +90,24 @@ export function pickRandomTopic(exclude?: string): string {
 
 export function computeSpeakerMetrics(params: {
   topic: string
-  finalTranscript: string
-  interimTranscript: string
+  transcript: string
   durationSeconds: number
-  speechSupported: boolean
+  transcriptionStatus: TranscriptionPhaseStatus
   micActiveDuringSession: boolean
   pauseCount: number
   totalFrames: number
   audibleFrames: number
+  manualTranscript?: boolean
 }): CalculatedMetrics {
-  const combined = `${params.finalTranscript} ${params.interimTranscript}`.trim()
+  const combined = params.transcript.trim()
   const words = combined ? combined.split(/\s+/).filter(Boolean) : []
-  const wordCount = params.speechSupported ? words.length : null
+  const hasUsableWords = words.length > 0
+  const isTranscribing = params.transcriptionStatus === 'transcribing'
+  const autoUnavailable =
+    isTranscribing ||
+    params.transcriptionStatus === 'failed' ||
+    params.transcriptionStatus === 'unavailable'
+  const wordCount = !autoUnavailable || hasUsableWords ? words.length : null
   const safeDuration = Math.max(1, params.durationSeconds)
   const effectiveDivisor = Math.max(2, safeDuration)
 
@@ -126,11 +140,11 @@ export function computeSpeakerMetrics(params: {
   const pauseCount = params.micActiveDuringSession ? params.pauseCount : null
 
   let transcriptCompleteness: TranscriptCompleteness
-  if (!params.speechSupported) {
+  if (autoUnavailable && !hasUsableWords) {
     transcriptCompleteness = 'unavailable'
-  } else if (!combined) {
+  } else if (!hasUsableWords) {
     transcriptCompleteness = 'empty'
-  } else if (params.interimTranscript.trim().length > 0) {
+  } else if (params.manualTranscript || params.transcriptionStatus !== 'completed') {
     transcriptCompleteness = 'partial'
   } else {
     transcriptCompleteness = 'complete'
@@ -149,19 +163,25 @@ export function computeSpeakerMetrics(params: {
   let localSummaryTitle: string
   let localSummaryDetail: string
 
-  if (!params.speechSupported) {
+  if (isTranscribing && !hasUsableWords) {
+    localSummaryTitle = 'Transcribing recorded audio…'
+    localSummaryDetail = `Your microphone remained active for ${safeDuration}s (${audibleVoicePercent ?? 0}% active audio energy, ${pauseCount ?? 0} pause(s) >= 0.8s). Local Faster-Whisper transcription is processing your recording.`
+  } else if (autoUnavailable && !hasUsableWords) {
     localSummaryTitle = 'Timed audio practice completed (transcription unavailable)'
-    localSummaryDetail = params.micActiveDuringSession
-      ? `Your microphone remained active for ${safeDuration}s (${audibleVoicePercent ?? 0}% active audio energy, ${pauseCount ?? 0} pause(s) >= 0.8s). Live browser speech-to-text is unavailable in this browser, so word and AI transcript metrics could not be computed.`
-      : `You completed a ${safeDuration}s timed practice session. Browser speech recognition and microphone capture were unavailable.`
+    if (params.micActiveDuringSession) {
+      localSummaryDetail = `Your microphone remained active for ${safeDuration}s (${audibleVoicePercent ?? 0}% active audio energy, ${pauseCount ?? 0} pause(s) >= 0.8s). Automatic audio transcription could not complete, so enter or paste your spoken transcript below to run AI coaching feedback.`
+    } else {
+      localSummaryDetail =
+        'You completed a timed practice session. Audio capture was unavailable; you can still enter a transcript below for AI review.'
+    }
   } else if ((wordCount ?? 0) === 0) {
     localSummaryTitle = 'No speech detected'
     localSummaryDetail =
-      'No words were captured in the transcript. Ensure your microphone is unmuted, permission is granted, and speak clearly into your device.'
+      'No words were detected in the recorded audio. Ensure your microphone is unmuted, or enter your spoken transcript below to continue to AI review.'
   } else if ((wordCount ?? 0) < 5) {
     localSummaryTitle = `Very brief attempt (${wordCount} word${wordCount === 1 ? '' : 's'})`
     localSummaryDetail =
-      'Speak continuously for 25–40+ words during the 30-second window so pacing, filler habits, and AI structure feedback have enough material.'
+      'Speak continuously for 25–40+ words during the 30-second window (or add more of your spoken transcript below) so pacing, filler habits, and AI structure feedback have enough material.'
   } else {
     const wpm = estimatedWpm ?? 0
     if (wpm > 165) {
@@ -173,6 +193,9 @@ export function computeSpeakerMetrics(params: {
     } else {
       localSummaryTitle = `Conversational pace (~${wpm} WPM)`
       localSummaryDetail = `Captured ${wordCount} words in ${safeDuration}s with ${fillerCount} detected filler phrase(s).`
+    }
+    if (params.manualTranscript) {
+      localSummaryDetail += ' Metrics updated from your manually entered/edited transcript.'
     }
     if (topicOverlapCount === 0 && (wordCount ?? 0) >= 8) {
       localSummaryDetail +=
