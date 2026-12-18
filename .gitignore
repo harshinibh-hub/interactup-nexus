@@ -41,3 +41,5 @@ htmlcov/
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
